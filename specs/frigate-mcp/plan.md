@@ -4,61 +4,61 @@ Governing specification: [spec.md](spec.md).
 
 ## Existing system and reuse
 
-The connector reuses the SDK server factory, credential resolver, HTTP client, and typed ingest service.
-The connector owns operation arguments, external-system mappings, and package content.
+The connector reuses the SDK server factory, credential resolver, governed HTTP
+client, TLS profile resolution, and destructive-confirmation helper. The
+backend's operation surface is generated from its published OpenAPI document
+with the SDK-governed MCP tooling; the connector owns the Frigate-specific
+credential transport (the session cookie), the configuration boundary, the
+write classification, and the package content.
 
 Component: Connector integration
-References: [Connector SDK](https://github.com/Knuckles-Team/agent-connector-sdk/blob/5babc4cc48ad73928468b243842f219f51e2cca1/README.md)
-Code: ../../frigate_mcp/auth.py ../../frigate_mcp/api/api_client_base.py ../../tests/test_auth.py ../../tests/test_api_wrapper.py ../../frigate_mcp/mcp_server.py ../../frigate_mcp/mcp/mcp_system.py ../../frigate_mcp/kg_ingest.py ../../tests/test_frigate_mcp_validation.py ../../tests/test_kg_ingest.py ../../scripts/generate_tool_schemas.py
+References: [Connector SDK](https://github.com/Knuckles-Team/scion-sdk)
+Code: ../../frigate_mcp/auth.py ../../frigate_mcp/backend.py ../../frigate_mcp/backend_spec.py ../../frigate_mcp/backend_catalog.py ../../frigate_mcp/mcp_server.py ../../frigate_mcp/mcp/__init__.py
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Caller[Authorized caller] --> Server[MCP server]
-    Server --> Router[Operation router]
-    Router --> Client[Connector API client]
-    Client --> Vendor[Configured external system]
+    Caller[Authorized caller] --> Server[Declared connector server]
+    Server --> Governance[Write governance middleware]
+    Governance --> Provider[Spec-generated tool provider]
+    Provider --> Client[Governed HTTP client]
+    Client --> Frigate[Configured Frigate instance]
     Resolver[Credential references and TLS policy] --> Client
+    Pinned[Pinned published OpenAPI document] --> Provider
     Content[Packaged skills prompts ontology manifest] --> Server
-    Source[Authorized source observations] --> Mapper[Connector ingest mapper]
-    Mapper --> SDK[Shared connector ingest service]
 ```
 
 ## Interfaces and live integration path
 
-`frigate_mcp/mcp_server.py` exposes `build_server` and the console entry point.
-`get_mcp_instance` calls `create_mcp_server`, `register_tool_surface`, and the package tool registrars.
-`frigate_mcp/mcp/mcp_system.py` routes selected operations through `get_client` and the API client.
-`frigate_mcp/auth.py` resolves references only when a caller requests a client.
-`frigate_mcp/api/api_client_base.py` enforces transport and response limits before returning external data.
-`frigate_mcp/kg_ingest.py` maps observations into SDK types and calls the configured service's `submit` method.
-The SDK owns engine transport and durable checkpoints.
+`frigate_mcp/mcp_server.py` exposes `build_server` and the console entry point
+through the declared connector.
+`frigate_mcp/__init__.py` declares the connector (instructions and the tool
+module); the SDK owns serving, transport flags, health, and content.
+`frigate_mcp/backend_spec.py` checks the pinned document sha256 and repairs it
+in memory: server list removed, operations classified `read` or a write class,
+incomplete parameter schemas typed.
+`frigate_mcp/backend_catalog.py` derives the deterministic tool names and the
+operation class map from the served document.
+`frigate_mcp/backend.py` builds one typed tool per operation and the governance
+middleware: typed refusals while unconfigured or unconfirmed, the operator
+write switch, and the audit log.
+`frigate_mcp/auth.py` resolves `FRIGATE_MCP_API_KEY` through the SDK credential
+references only when a client is requested, places the resolved token as the
+`frigate_token` cookie, and enforces the origin, TLS, timeout, attempt,
+redirect, and response-size bounds.
+`frigate_mcp/mcp/__init__.py` mounts the operation server under the `frigate`
+namespace so served names are `frigate_<operation>`.
 
 ## Content and contracts
 
-The server serves package prompts, skills, ontology, and `connector_manifest.yml` through native MCP primitives.
-The schema generator reads `tools/list` without invoking vendor operations.
-It records both input and output schemas. Empty source presets declare no extraction integration.
-Native content listing acceptance remains pending until a connector-owned test exercises the production server.
+The server serves package prompts, skills, ontology, and
+`connector_manifest.yml` through the SDK content registration. The manifest
+declares the packaged resources; review its starter mappings before relying on
+them for source certification.
 
-## Dependencies and decisions
+## Verification
 
-No additional capability prerequisite has been established in this starter repository.
-The SDK reference records a source dependency; it does not create a cross-repository delivery prerequisite.
-Reviewers must add `Depends-on:` declarations only for confirmed prerequisite requirements.
-Each source mapping must match the connector's actual external data before ingestion is enabled.
-
-## Quality and release gates
-
-Run `python scripts/check_connector_contract.py . --package frigate_mcp`.
-Run `python scripts/generate_tool_schemas.py --check` and `python -m pytest tests -q`.
-Run the pinned pre-commit and pre-push gates with the approved scanner toolchain.
-The published site must pass the shared readiness checks and render canonical spec records.
-Source tests do not authorize release, deployment, or external effects.
-
-## Risks and alternatives
-
-Starter operations and mappings require external-system validation before production use.
-Missing credentials, rejected source observations, and failed transport checks must propagate as explicit failures.
-Duplicating shared SDK or pipeline logic would create conflicting owners.
+Mocked-transport tests cover every tool's schema, dispatch, and error paths
+without a live service. Live endpoint checks are separate, recorded evidence;
+mocked coverage never certifies a live endpoint.
