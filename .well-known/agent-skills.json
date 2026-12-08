@@ -2,9 +2,9 @@
   "schema_version": "agent-skills/v1",
   "skills": [
     {
-      "description": ">-",
-      "name": "frigate-starter",
-      "path": "frigate_mcp/skills/frigate-starter/SKILL.md"
+      "description": "Operate a Frigate NVR through the frigate-mcp connector - review detection events with clips, thumbnails and snapshots; query timelines and typed detection metadata; retrieve recordings and playback windows; monitor camera status; govern configuration, retention, exports, accounts and model training.",
+      "name": "frigate-operations",
+      "path": "frigate_mcp/skills/frigate-operations/SKILL.md"
     }
   ]
 }

@@ -36,16 +36,16 @@
   "capability_evidence": {
     "api": {
       "artifact": "docs/capabilities/api.json",
-      "artifact_sha256": "56e0b33836362f4d2166746abc71dcb74c0aa512e0562e8f746d1342b3534449",
-      "source": "frigate_mcp/api/__init__.py",
-      "source_sha256": "163db5f8c42a0ba745518a06a434a7e2c9367c07fc8475203dc5b49a8b6b8e88"
+      "artifact_sha256": "6e383844439951e96fc6cd7b471b739902bb7d628124459c5ef2ec59eb2c9173",
+      "source": "frigate_mcp/mcp_server.py",
+      "source_sha256": "b39fc83cc24cb326ce83ad495d069100ad0de513d07f6afb81be2cc787934e10"
     },
     "mcp": {
       "artifact": "docs/capabilities/mcp.json",
       "artifact_sha256": "eb3c263f97afbfb3c5dbef98c75a404f7b723a8b0d53a536dfad50629ec934de",
       "http_transport": "true",
       "source": "frigate_mcp/mcp_server.py",
-      "source_sha256": "982fa1672570a491db53e0a6fd4f08c00507a3fe66f0085b25dc5f57e417f4a1"
+      "source_sha256": "b39fc83cc24cb326ce83ad495d069100ad0de513d07f6afb81be2cc787934e10"
     }
   },
   "content_signals": {
@@ -78,18 +78,18 @@
     "mkdocs_sha256": "5f975f7d1dd082b633d89088fb3bbd6db07778b1abab0c2b20f82caf1d8931b1",
     "pages": [
       {
-        "bytes": 1596,
-        "sha256": "4bab6e7c64dd8e9794377b80cfdba6df534beb8309fe30998fd296a26ee208cd",
+        "bytes": 1919,
+        "sha256": "f5849cfb1f3eebd6dbea506f95871d7ea819f7ebcc093402a68f26dcb9f9d7a8",
         "source": "docs/index.md"
       },
       {
-        "bytes": 997,
-        "sha256": "83ed2a1e956b1d77b418083d22033624349142762680e8ade9e64e310620ede9",
+        "bytes": 1281,
+        "sha256": "69fb94a0368066e7d7d12d84e17ddb9ff837d97a3d36eaee89b7b7922d808e0d",
         "source": "docs/overview.md"
       },
       {
-        "bytes": 1909,
-        "sha256": "22d6518c2422ca0ee31afbb3d8415321a46299d33f543ca2d597326b97237065",
+        "bytes": 2452,
+        "sha256": "f4dca2a4a01a9ddcecaa6fd962dba4e39d8fe1c28175155c68fd92dd5672a57d",
         "source": "docs/architecture.md"
       },
       {
@@ -98,33 +98,33 @@
         "source": "docs/installation.md"
       },
       {
-        "bytes": 4421,
-        "sha256": "5fed5d0f9e3382073e5b9b0896c3f7f0f2b77446b5b1b96290f9f050786c2b5e",
+        "bytes": 4457,
+        "sha256": "71dfc8b5e32af11bb7d3b22dc61e532b3505296f98ad97f9a1f67c7ea92a0147",
         "source": "docs/deployment.md"
       },
       {
-        "bytes": 1372,
-        "sha256": "83e3faf385ad10fbf16ae6c4fd6053fb7e12f80dfe7159dd725b388ff28bac44",
+        "bytes": 2275,
+        "sha256": "eb4b69940112ca179093a096bbc9fd8dceaedce5316151bf6abcdc77e48d6224",
         "source": "docs/usage.md"
       },
       {
-        "bytes": 713,
-        "sha256": "a36b3ac89382698808497a41ace842e0692df9dcdec7511bc71a88d4d938f409",
+        "bytes": 2022,
+        "sha256": "b5f696f9fbc56faf82f88a5f991bdd5e826eab7ff010e50248c4897a0f057b9e",
         "source": "docs/platform.md"
       },
       {
-        "bytes": 771,
-        "sha256": "6459a78df9fa422ac6760d11c591743d4438540eb88c7181ec148fcb80ffb05a",
+        "bytes": 1696,
+        "sha256": "2f635e2df7917757236b806f79dd73db67a290d7bcaabf8df1d4ef0e0d2f0479",
         "source": "docs/concepts.md"
       },
       {
-        "bytes": 1643,
-        "sha256": "0c01322fff633a1d420fa3b0f4ee246124802f6b33bb0d4827b5d12fb9b56e09",
+        "bytes": 1633,
+        "sha256": "1072bd23e3a0d11278e9e01a9f0744615343a646abb257a2f5dc6f8e2f5109d4",
         "source": "docs/glossary.md"
       },
       {
-        "bytes": 1126,
-        "sha256": "a04561be8b13375c8f431d999cd036da3d14b5e4f710d7a09abed33957bcb4d6",
+        "bytes": 1173,
+        "sha256": "9e1d6b16965032e1e9d92ae8cc3349157614c6ff88a4fd5a8cdda86f46fb0514",
         "source": "docs/spec-delivery.md"
       }
     ],

@@ -1,0 +1,18 @@
+{
+  "document": "api_spec/frigate.openapi.yaml",
+  "license_note": "The backend's published API description under the upstream project's own licence; only the interface description is used: no backend code is copied or run.",
+  "note": "sha256 is of the committed file, which is the published bytes verbatim (the upstream file already ends with a newline). The upstream generator is CI-checked against the backend source; this pin records the published document, not a regeneration.",
+  "operations": 179,
+  "published_sha256": "7c2761a9b94766d25192aea7a668e7d182943773ec23b31fa64d39cf757f535f",
+  "retrieved": "2026-12-07",
+  "sha256": "7c2761a9b94766d25192aea7a668e7d182943773ec23b31fa64d39cf757f535f",
+  "url": "https://raw.githubusercontent.com/blakeblackshear/frigate/v0.18.4/docs/static/frigate-api.yaml",
+  "upstream": {
+    "project": "Frigate NVR",
+    "repository": "https://github.com/blakeblackshear/frigate",
+    "tag": "v0.18.4",
+    "commit": "e0780014718b952771387a121e2efa1d3b6638d4",
+    "path": "docs/static/frigate-api.yaml",
+    "openapi": "3.1.0"
+  }
+}

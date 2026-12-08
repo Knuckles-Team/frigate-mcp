@@ -1,79 +1,36 @@
-default_language_version:
-  python: python3
+# The whole pre-commit configuration of a connector (PIPE-VALIDATION-R001.9). Everything a
+# connector used to copy lives in pipelines at `rev: main`: the sanitizer, the standard-file
+# check, the codespell defaults and the gate set. A change to a shared check reaches every
+# connector with no edit here. Per-repo options go in pyproject.toml tables only.
 default_install_hook_types: [pre-commit, pre-push]
 default_stages: [pre-commit]
-
 repos:
-- repo: https://github.com/Knuckles-Team/pipelines
-  rev: main
-  hooks:
-  # Shared scanner policy follows the approved pipelines main branch.
-  # Use the reviewed, already-provisioned toolchain; hooks never install it.
-  - id: scanner-versions
-  - id: complexity-staged
-  - id: kiss-staged
-  - id: dupehound-changed
-  - id: complexity-census
-    stages: [pre-push]
-  - id: kiss-census
-    stages: [pre-push]
-  - id: jscpd-differential
-    stages: [pre-push]
-  - id: jscpd-census
-    stages: [pre-push]
-  - id: public-surface
-  - id: security-sanitizer
-  - id: secret-history
-  - id: supply-chain
-  - id: import-cycles
-  - id: env-sprawl
-  - id: stdout-writes
-  - id: swallowed-errors
-  - id: event-loop-blocking
-  - id: no-stub
-  - id: spec-decomposition
-  - id: spec-standard
-  - id: spec-status
-  # Inherit the upstream manual stage; ordinary code checks do not call it.
-  - id: dependency-readiness
-
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c
+  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
   hooks:
-  - id: check-ast
+  - id: trailing-whitespace
+    # The pinned vendor OpenAPI document is committed byte-for-byte from the
+    # upstream release with its sha256 recorded beside it; a whitespace fixer
+    # would break the pin the catalog-parity row verifies.
+    exclude: ^frigate_mcp/api_spec/frigate\.openapi\.yaml$
+  - id: end-of-file-fixer
+  - id: check-merge-conflict
   - id: check-yaml
     args: [--unsafe]
   - id: check-toml
   - id: check-json
-  - id: check-merge-conflict
   - id: detect-private-key
-  - id: trailing-whitespace
-  - id: end-of-file-fixer
-
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: 6fec9b7edb08fd9989088709d864a7826dc74e80
+  rev: cb8c523fd4835aba42af70f4cad5568db4df0b6c # v0.16.0
   hooks:
   - id: ruff-check
   - id: ruff-format
-
-- repo: local
+- repo: https://github.com/Knuckles-Team/pipelines
+  rev: main
   hooks:
-  - id: connector-sdk-contract
-    name: SDK connector dependency and import contract
-    entry: python scripts/check_connector_contract.py . --package frigate_mcp
-    language: system
-    pass_filenames: false
-    always_run: true
-  - id: connector-tool-schemas
-    name: Live SDK input and output schema contracts
-    entry: python scripts/generate_tool_schemas.py --check
-    language: system
-    pass_filenames: false
-    always_run: true
-  - id: pytest
-    name: Generated connector contracts
-    entry: python -m pytest tests -q
-    language: system
-    pass_filenames: false
-    always_run: true
+  - id: connector-standard
+  - id: secrets
+  - id: spec
+    stages: [pre-push]
+  - id: tests-fast
     stages: [pre-push]

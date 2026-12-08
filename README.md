@@ -1,4 +1,4 @@
-# Frigate Mcp
+# frigate-mcp
 
 ![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/frigate-mcp)
 ![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/frigate-mcp)
@@ -19,7 +19,7 @@
 ![PyPI - Implementation](https://img.shields.io/pypi/implementation/frigate-mcp)
 ![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
 
-Frigate Mcp API + MCP Server
+Frigate NVR connector + MCP server
 
 The [documentation site](https://knuckles-team.github.io/frigate-mcp/) contains the
 full API, deployment, security, and operational reference. This README is the concise
@@ -27,24 +27,43 @@ entry point for installation and the supported runtime surfaces.
 
 ## Overview
 
-`frigate-mcp` is a typed provider package for the agent ecosystem. It combines a
-small Python client with a governed MCP entry point. Configuration uses runtime credential references; resolved credentials and
-private endpoints are never committed.
+`frigate-mcp` wraps the Frigate NVR HTTP API with the
+[scion-sdk](https://github.com/Knuckles-Team/scion-sdk) connector contracts. Its
+tool surface is generated one-to-one from Frigate's published OpenAPI catalog,
+pinned byte-for-byte in this repository, so the served tools and the vendor
+contract can never drift silently. Configuration uses runtime credential
+references; resolved credentials and private endpoints are never committed.
 
 ## Key capabilities
 
-- **Typed boundaries** — Pydantic request and response models keep provider data
-  explicit and validate it before it reaches an agent or graph.
-- **One package, shared policy** — authentication, telemetry, action routing, and
-  error handling follow the `agent-connector-sdk` contracts.
-- **Graph-ready content** — skills, prompts, ontology, and connector presets are
-  packaged as discoverable data for the epistemic graph.
-- **Operational safety** — TLS profiles, bounded responses, loopback defaults, and
-  immutable container references are part of the generated deployment contract.
+- **Catalog parity** — one typed tool per published API operation (179 tools at
+  the pinned Frigate v0.18.4 catalog), generated from the pinned OpenAPI
+  document; a test suite pins the served surface to the catalog.
+- **Server-side authentication** — the NVR session token resolves from a
+  credential reference (`env://` or `openbao://`) and travels only as the
+  `frigate_token` cookie. A credential is never a tool argument.
+- **Guarded writes** — every non-GET operation belongs to a write class and is
+  refused unless the operator write switch is enabled *and* the caller confirms
+  explicitly (`confirm=true` or elicitation). Every write decision is audited.
+- **Bounded transport** — TLS-profile-governed client with a finite timeout,
+  exactly one attempt per call, refused redirects, origin containment and a
+  16 MiB response bound.
+- **Typed media** — snapshot, clip and playback endpoints answer with a
+  deterministic JSON envelope (media type, size, sha256, base64 content)
+  instead of crashing on binary bodies the published catalog declares as JSON.
+- **Ecosystem content** — operator prompts, an operations skill and an ontology
+  rollup (cameras, events, detections, recordings) ship as packaged data.
 
 ## Quick start
 
-Install the package and run its generated entry points:
+Configure the connector with operator-provided references (see `.env.example`):
+
+```bash
+export FRIGATE_MCP_BASE_URL="https://frigate.example.invalid/api"
+export FRIGATE_MCP_API_KEY=env://FRIGATE_TOKEN   # a reference, never a value
+```
+
+Install the package and run its server:
 
 ```bash
 python -m pip install "frigate-mcp[mcp]"
@@ -63,27 +82,28 @@ The networked server binds to loopback by default:
 frigate-mcp --transport streamable-http --host 127.0.0.1 --port 8000
 ```
 
+Without configuration the server still starts and lists its whole surface;
+every backend call then answers with a typed `FRIGATE_NOT_CONFIGURED` refusal
+instead of reaching for a network.
+
 ## Architecture
 
-The provider keeps the boundary between transport and domain code explicit:
+The pinned catalog is the single source of the tool surface:
 
 ```text
-client → MCP entry point → typed tool module → API client → provider
-                                  └── skills, prompts, ontology, connector presets
+client → MCP server → governance middleware → catalog tools on the server
+                          │        │                  (OpenAPI catalog:
+              typed refusals  audit log               one tool per operation)
+                                     governed HTTP client ← credential references
+                                              │           + TLS profile + bounds
+                                          Frigate NVR
 ```
-
-The MCP surface uses action-routed tools. Pass an `action` and a JSON `params_json`
-payload. Regenerate `schemas/mcp_tools.json` with `python scripts/generate_tool_schemas.py`
-after changing a tool contract, and keep the examples below aligned with that schema.
-
-<!-- MCP-TOOLS-TABLE:START -->
-<!-- MCP-TOOLS-TABLE:END -->
 
 ## MCP configuration
 
-The server supports local `stdio` and authenticated `streamable-http` deployments.
-Keep endpoint, credential, selector, and TLS references in SDK configuration; do not put
-resolved values in client configuration.
+The server supports local `stdio` and authenticated `streamable-http`
+deployments. Keep endpoint and credential references in client configuration;
+do not put resolved values there.
 
 ```json
 {
@@ -91,39 +111,28 @@ resolved values in client configuration.
     "frigate-mcp": {
       "command": "frigate-mcp",
       "args": [],
-      "env": {"SYSTEMTOOL": "true"}
-    }
-  }
-}
-```
-
-For a networked deployment, use an authenticated TLS ingress and keep the allowlist in
-`MCP_ALLOWED_HOSTS`. A configured remote example is `https://service.example.invalid/mcp`;
-it is documentation-only and is never contacted by the generator.
-
-<!-- MCP-CONFIG-EXAMPLES:START -->
-
-```json
-{
-  "mcpServers": {
-    "frigate-mcp": {
-      "command": "frigate-mcp",
-      "args": ["--transport", "streamable-http", "--port", "8000"],
       "env": {
-        "TRANSPORT": "streamable-http",
-        "HOST": "127.0.0.1",
-        "PORT": "8000",
-        "SYSTEMTOOL": "true"
+        "FRIGATE_MCP_BASE_URL": "https://frigate.example.invalid/api",
+        "FRIGATE_MCP_API_KEY": "<credential reference, e.g. env://FRIGATE_TOKEN>",
+        "FRIGATE_MCP_ALLOW_WRITES": "false",
+        "FRIGATE_MCP_ALLOW_PLAINTEXT": "false"
       }
     }
   }
 }
 ```
 
-<!-- MCP-CONFIG-EXAMPLES:END -->
+The `FRIGATE_MCP_API_KEY` value is a credential *reference* — `env://NAME` or
+`openbao://mount/path#field` — never a resolved token. Supply it through the
+operator environment or a secret projection.
 
-Container builds install this checkout, so the connector need not be published first.
-Run from the repository root:
+For a networked deployment, use an authenticated TLS ingress and keep the
+allowlist in `MCP_ALLOWED_HOSTS`. A configured remote example is
+`https://service.example.invalid/mcp`; it is documentation-only and is never
+contacted by the build.
+
+Container builds install this checkout, so the connector need not be published
+first. Run from the repository root:
 
 ```bash
 docker build --file docker/Dockerfile --target mcp -t frigate-mcp:mcp-local .
@@ -155,9 +164,10 @@ pytest tests -q
 pre-commit run --all-files
 ```
 
-Keep MCP examples and environment documentation aligned with the implemented settings.
-Add focused positive and adversarial tests for every behavior change. See
-`AGENTS.md` for the current module ownership and release checks.
+Keep MCP examples and environment documentation aligned with the implemented
+settings. Add focused positive and adversarial tests for every behavior change;
+every requirement row in `specs/` is bound by a running test. See `AGENTS.md`
+for the current module ownership and release checks.
 
 ## License
 

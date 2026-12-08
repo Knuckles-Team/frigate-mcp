@@ -5,31 +5,52 @@ calls, as a **Python API** you import, and as a **CLI**.
 
 ## As an MCP server
 
-Once [deployed](deployment.md), the server registers consolidated, action-routed
-tool modules. Each module is independently togglable with a `*TOOL` environment
-flag.
+Once [deployed](deployment.md), the server serves the connector's whole
+surface: 179 typed tools (namespace `frigate`, one per published Frigate API
+operation), operator prompts and packaged content. Reads are available to any
+configured caller; every non-GET tool belongs to a write class and answers
+with a typed refusal unless the operator write switch is enabled *and* the
+call carries explicit confirmation (`confirm=true`, or elicitation where the
+client supports it).
+
+Tools resolve their backend from operator configuration:
+
+- `FRIGATE_MCP_BASE_URL` — the NVR origin, including the `/api` path prefix.
+- `FRIGATE_MCP_API_KEY` — a credential reference (`env://NAME` or
+  `openbao://mount/path#field`); the resolved token travels only as the
+  `frigate_token` cookie and is never a tool argument.
+- `FRIGATE_MCP_ALLOW_WRITES` — the operator write switch (default `false`).
+- `FRIGATE_MCP_ALLOW_PLAINTEXT` — permits credential-bearing plaintext HTTP
+  origins (default `false`).
 
 ## As a Python API
 
 ```python
-from frigate_mcp.auth import get_client
+from frigate_mcp.mcp_server import build_server
 
-api = get_client()        # resolves SDK settings and credential references
-status = api.get_system_status()
+server = build_server()  # the served FastMCP instance, built from the
+# declared connector and its packaged content
 ```
+
+The server builds without contacting the NVR; backend calls are made only when
+a tool is invoked.
 
 ## As a CLI
 
-Configure `FRIGATE_MCP_BASE_URL`, `FRIGATE_MCP_TOKEN_REF`, and one SDK TLS profile
-selector through operator-provided settings, then run `frigate-mcp --transport stdio`.
+Configure `FRIGATE_MCP_BASE_URL`, `FRIGATE_MCP_API_KEY` and the operator
+switches through operator-provided settings, then run:
+
+```bash
+frigate-mcp --transport stdio
+```
 
 ### Explicit HTTP endpoint
 
-HTTPS remains the default. For an existing HTTP-only endpoint you are authorized
-to use, set `FRIGATE_MCP_BASE_URL=http://service.example.invalid` and explicitly
-set `FRIGATE_MCP_ALLOW_PLAINTEXT=true`. This forwards the SDK's
-`HttpClientOptions.allow_plaintext` choice only to that vendor client. Requests
-remain bound to its exact scheme, host and port; redirects stay disabled.
-HTTP carries requests without TLS encryption. The flag never retries HTTPS over
-HTTP, changes certificate verification, or authorizes another endpoint. OIDC
-token exchanges retain their separate TLS policy. Leave the flag false for HTTPS.
+HTTPS remains the default. For an existing HTTP-only endpoint you are
+authorized to use, set `FRIGATE_MCP_BASE_URL=http://frigate.example.invalid/api`
+and explicitly set `FRIGATE_MCP_ALLOW_PLAINTEXT=true`. The connector refuses
+credential-bearing plaintext origins otherwise. Requests remain bound to the
+configured origin; redirects stay disabled and every call makes exactly one
+attempt. HTTP carries requests without TLS encryption; the switch never retries
+HTTPS over HTTP and never changes certificate verification. Leave the flag
+false for HTTPS.

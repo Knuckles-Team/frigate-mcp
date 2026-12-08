@@ -7,7 +7,9 @@
         "frigate-mcp"
       ],
       "env": {
-        "SYSTEMTOOL": "true",
+        "FRIGATE_MCP_BASE_URL": "https://frigate.example.invalid/api",
+        "FRIGATE_MCP_API_KEY": "<credential reference, e.g. env://FRIGATE_TOKEN>",
+        "FRIGATE_MCP_ALLOW_WRITES": "false",
         "FRIGATE_MCP_ALLOW_PLAINTEXT": "false"
       }
     }

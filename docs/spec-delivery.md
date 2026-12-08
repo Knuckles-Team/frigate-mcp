@@ -7,11 +7,12 @@ The shared Pages pipeline builds this dashboard from canonical
 The repository owns the source configuration; the pinned shared pipeline owns
 rendering and validation. Update source specs through the reviewed spec process.
 
-The starter capability is **SPECIFIED** with empty delivery receipts. Missing or
-unverified evidence does not establish delivery, release, or deployment.
-Regenerate status with the shared `pipelines-hook spec-status --write` command
-after reviewed implementation commits and test bindings exist; commit the
-resulting source status. Read the [spec index](https://github.com/Knuckles-Team/frigate-mcp/blob/main/specs/README.md)
+The requirement bundle `CONN-FRIGATE-MCP-R001` through `CONN-FRIGATE-MCP-R008`
+is implemented with bound tests. Missing or unverified evidence does not
+establish delivery, release, or deployment. Regenerate status with the shared
+`pipelines-hook spec-status --write` command after reviewed implementation
+commits and test bindings exist, then commit the resulting source status. Read
+the [spec index](https://github.com/Knuckles-Team/frigate-mcp/blob/main/specs/README.md)
 and [architecture](architecture.md) for source mappings and declared dependencies.
 The dashboard is a build-time snapshot, refreshed on every push to main or an
 explicit Pages workflow run. Agent readiness uses the separate canonical

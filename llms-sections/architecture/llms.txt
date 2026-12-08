@@ -5,6 +5,6 @@
 
 ## Architecture
 
-- [Architecture](https://knuckles-team.github.io/frigate-mcp/architecture/) — The frigate-mcp package owns external-system operations and source mappings. The shared connector SDK owns reusable runtime contracts.
+- [Architecture](https://knuckles-team.github.io/frigate-mcp/architecture/) — The frigate-mcp package owns the Frigate NVR integration: the pinned API catalog, the generated tool surface and its governance. The scion-sdk owns the reusable runtime contracts: HTTP transport policy, credential references, TLS profiles, server policy, registration, content publication and ingestion transport.
 
 Standards maturity and scope: [root documentation index](../../llms.txt).

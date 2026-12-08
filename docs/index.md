@@ -1,7 +1,7 @@
 # frigate-mcp
 
-Frigate Mcp **API + MCP Server** using the connector SDK — a
-typed, action-routed connector.
+Frigate NVR **connector + MCP server** built on the scion-sdk connector
+contracts — the published Frigate API served as one typed tool per operation.
 
 !!! info "Official documentation"
     This site is the canonical reference for `frigate-mcp`, maintained alongside
@@ -14,10 +14,15 @@ typed, action-routed connector.
 
 ## Overview
 
-`frigate-mcp` wraps the target service with typed, deterministic MCP tools.
+`frigate-mcp` serves Frigate's published OpenAPI catalog as typed MCP tools,
+generated one-to-one from the catalog document pinned in this repository.
+Cameras, events, detections, recordings, timeline reads and playback media are
+available as typed tools; writes are governed by an operator switch plus
+explicit caller confirmation.
 
-Tools resolve `FRIGATE_MCP_BASE_URL`, `FRIGATE_MCP_TOKEN_REF`, and the SDK TLS
-profile when invoked. Discovery requires no vendor credentials or live service.
+Tools resolve `FRIGATE_MCP_BASE_URL`, the `FRIGATE_MCP_API_KEY` credential
+reference, and the SDK TLS profile when invoked. Discovery requires no vendor
+credentials or live service.
 
 ## Explore the documentation
 
@@ -27,7 +32,7 @@ profile when invoked. Discovery requires no vendor credentials or live service.
 - :material-server-network: **[Deployment](deployment.md)** — run local transports or connect through an authenticated TLS ingress.
 - :material-console: **[Usage](usage.md)** — the MCP tools, the Python client, and the CLI.
 - :material-database-cog: **[Backing Platform](platform.md)** — deploy the target service with Docker.
-- :material-sitemap: **[Overview](overview.md)** — the action-routed tool surface and architecture.
+- :material-sitemap: **[Overview](overview.md)** — the tool surface and architecture.
 - :material-graph: **[Concepts](concepts.md)** — the CONCEPT ID registry.
 
 </div>

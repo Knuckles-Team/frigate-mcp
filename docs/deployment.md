@@ -33,7 +33,6 @@ qualification or provision a producer, registry credentials or deployment.
 
 > `frigate-mcp` ships an **MCP server** (console script `frigate-mcp`).
 
-<!-- BEGIN GENERATED: deployment-options -->
 ## Deployment Options
 
 `frigate-mcp` exposes its MCP server (console script `frigate-mcp`) four ways. Pick the
@@ -56,7 +55,8 @@ matching `mcp_config.json` below.
       "command": "frigate-mcp",
       "args": [],
       "env": {
-        "SYSTEMTOOL": "true"
+        "FRIGATE_MCP_BASE_URL": "https://frigate.example.invalid/api",
+        "FRIGATE_MCP_API_KEY": "<credential reference, e.g. env://FRIGATE_TOKEN>"
       }
     }
   }
@@ -67,7 +67,7 @@ matching `mcp_config.json` below.
 
 ```bash
 frigate-mcp --transport streamable-http --host 127.0.0.1 --port 8000
-curl -s http://loopback.invalid:8000/health        # {"status":"OK"}
+curl -s http://loopback.invalid:8000/health        # {"status":"ok"}
 ```
 
 Connect to the running process by URL:
@@ -121,7 +121,6 @@ authenticated HTTPS ingress; no local process or image is required:
 Configure outbound MCP identity and trust references in SDK configuration. The server
 must use direct TLS or an explicitly trusted TLS-terminating ingress and an exact
 `MCP_ALLOWED_HOSTS` policy; do not commit the endpoint, credentials, or trust paths.
-<!-- END GENERATED: deployment-options -->
 
 ## Docker Compose
 

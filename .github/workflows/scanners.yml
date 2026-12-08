@@ -20,6 +20,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Provision the operator identity catalog
+        # The prohibited-identity catalog is operator-owned and never committed: it
+        # comes from the PROHIBITED_IDENTITY_CATALOG Actions variable, as in the core
+        # repos' CI (pipelines' connector_pr_pipeline.yml and ci.yml). A caller
+        # without the variable keeps the tracked-privacy hook failing closed
+        # (PIPE-GATES-R016.42).
+        env:
+          PROHIBITED_IDENTITY_CATALOG: ${{ vars.PROHIBITED_IDENTITY_CATALOG }}
+        run: |
+          if [ -n "${PROHIBITED_IDENTITY_CATALOG:-}" ]; then
+            mkdir -p "$HOME/.config/arbora/governance"
+            printf '%s' "$PROHIBITED_IDENTITY_CATALOG" > "$HOME/.config/arbora/governance/prohibited-identities.json"
+          fi
       - name: Validate hooks
         run: python -m pre_commit validate-config
       - name: Commit checks

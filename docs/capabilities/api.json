@@ -1,1 +1,1 @@
-{"applicable": true, "surface": "api", "version": "capability/v1", "source": "frigate_mcp/api/__init__.py"}
+{"applicable": true, "surface": "api", "version": "capability/v1", "source": "frigate_mcp/mcp_server.py"}

@@ -1,29 +1,64 @@
-@prefix : <http://knuckles.team/kg#> .
+@prefix : <https://knuckles-team.github.io/ontology/connector/frigate#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# TODO: replace this stub with the real domain model. Classes/properties live in the
-# SHARED : (kg#) namespace; only the owl:Ontology node gets the per-package IRI. Do NOT
-# redefine classes another package owns (:MediaAsset/:Blob/:Document/:Person) — reuse them.
+# Frigate's domain model, federated into the KG hub. Every class rolls up to
+# the medulla core namespace (SCION-CONNECTOR-CONTROL-R073): a camera is a
+# device, an event is a temporal happening, a detection is an observation of
+# it, and a recording is a recorded media item.
 
-:FrigateResource a owl:Class ;
-    rdfs:label "Frigate Mcp Resource" ;
-    rdfs:comment "A primary object managed by Frigate Mcp (STUB — rename/expand)." .
+:FrigateCamera a owl:Class ;
+    rdfs:subClassOf core:Device ;
+    rdfs:label "Frigate camera" ;
+    rdfs:comment "An IP camera Frigate ingests, detects on and records. Identified by the camera name the NVR serves." .
 
-:managedBy a owl:ObjectProperty ;
-    rdfs:label "managed by" ;
-    rdfs:comment "Links a Frigate Mcp resource to the Person responsible (STUB)." ;
-    rdfs:domain :FrigateResource ;
-    rdfs:range :Person .
+:FrigateEvent a owl:Class ;
+    rdfs:subClassOf core:Event ;
+    rdfs:label "Frigate event" ;
+    rdfs:comment "A temporally bounded detection activity on one camera: the object, its label, its score and the clip, thumbnail and snapshot the NVR retained for it." .
 
-:frigateId a owl:DatatypeProperty ;
-    rdfs:label "frigate id" ;
-    rdfs:comment "External identifier of the Frigate Mcp resource (STUB)." ;
-    rdfs:domain :FrigateResource ;
+:FrigateDetection a owl:Class ;
+    rdfs:subClassOf core:Observation ;
+    rdfs:label "Frigate detection" ;
+    rdfs:comment "One perceived object inside a Frigate event: the typed detection metadata (label, sub-label, zone, score, box path) the NVR reports for a frame." .
+
+:FrigateRecording a owl:Class ;
+    rdfs:subClassOf core:Recording ;
+    rdfs:label "Frigate recording" ;
+    rdfs:comment "Video the NVR recorded for a camera over a time window, served back as segments, clips or playback windows." .
+
+:cameraName a owl:DatatypeProperty ;
+    rdfs:label "camera name" ;
+    rdfs:comment "The camera identifier Frigate serves for a camera." ;
+    rdfs:domain :FrigateCamera ;
     rdfs:range xsd:string .
 
-<http://knuckles.team/kg/frigate> a owl:Ontology ;
-    rdfs:label "Frigate Mcp Ontology" ;
-    rdfs:comment "Frigate Mcp domain extensions federated into the KG hub. STUB." ;
-    owl:imports <http://knuckles.team/kg> .
+:eventCamera a owl:ObjectProperty ;
+    rdfs:label "event camera" ;
+    rdfs:comment "The camera a Frigate event was detected on." ;
+    rdfs:domain :FrigateEvent ;
+    rdfs:range :FrigateCamera .
+
+:recordingCamera a owl:ObjectProperty ;
+    rdfs:label "recording camera" ;
+    rdfs:comment "The camera a Frigate recording covers." ;
+    rdfs:domain :FrigateRecording ;
+    rdfs:range :FrigateCamera .
+
+:detectionScore a owl:DatatypeProperty ;
+    rdfs:label "detection score" ;
+    rdfs:comment "The confidence the detector assigned to a Frigate detection." ;
+    rdfs:domain :FrigateDetection ;
+    rdfs:range xsd:decimal .
+
+:detectionOf a owl:ObjectProperty ;
+    rdfs:label "detection of" ;
+    rdfs:comment "The Frigate event a detection belongs to." ;
+    rdfs:domain :FrigateDetection ;
+    rdfs:range :FrigateEvent .
+
+<https://knuckles-team.github.io/ontology/connector/frigate> a owl:Ontology ;
+    rdfs:label "Frigate connector ontology" ;
+    rdfs:comment "Frigate NVR domain extensions federated into the KG hub. Core classes are extended by rdfs:subClassOf, never imported." .

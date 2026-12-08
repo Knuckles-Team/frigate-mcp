@@ -2,26 +2,26 @@
   "applicable": true,
   "entries": [
     {
-      "bytes": 1596,
+      "bytes": 1919,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/index.md",
-      "sha256": "4bab6e7c64dd8e9794377b80cfdba6df534beb8309fe30998fd296a26ee208cd",
+      "sha256": "f5849cfb1f3eebd6dbea506f95871d7ea819f7ebcc093402a68f26dcb9f9d7a8",
       "source": "docs/index.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/"
     },
     {
-      "bytes": 997,
+      "bytes": 1281,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/overview/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/overview/index.md",
-      "sha256": "83ed2a1e956b1d77b418083d22033624349142762680e8ade9e64e310620ede9",
+      "sha256": "69fb94a0368066e7d7d12d84e17ddb9ff837d97a3d36eaee89b7b7922d808e0d",
       "source": "docs/overview.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/overview/"
     },
     {
-      "bytes": 1909,
+      "bytes": 2452,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/architecture/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/architecture/index.md",
-      "sha256": "22d6518c2422ca0ee31afbb3d8415321a46299d33f543ca2d597326b97237065",
+      "sha256": "f4dca2a4a01a9ddcecaa6fd962dba4e39d8fe1c28175155c68fd92dd5672a57d",
       "source": "docs/architecture.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/architecture/"
     },
@@ -34,50 +34,50 @@
       "url": "https://knuckles-team.github.io/frigate-mcp/installation/"
     },
     {
-      "bytes": 4421,
+      "bytes": 4457,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/deployment/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/deployment/index.md",
-      "sha256": "5fed5d0f9e3382073e5b9b0896c3f7f0f2b77446b5b1b96290f9f050786c2b5e",
+      "sha256": "71dfc8b5e32af11bb7d3b22dc61e532b3505296f98ad97f9a1f67c7ea92a0147",
       "source": "docs/deployment.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/deployment/"
     },
     {
-      "bytes": 1372,
+      "bytes": 2275,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/usage/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/usage/index.md",
-      "sha256": "83e3faf385ad10fbf16ae6c4fd6053fb7e12f80dfe7159dd725b388ff28bac44",
+      "sha256": "eb4b69940112ca179093a096bbc9fd8dceaedce5316151bf6abcdc77e48d6224",
       "source": "docs/usage.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/usage/"
     },
     {
-      "bytes": 713,
+      "bytes": 2022,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/platform/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/platform/index.md",
-      "sha256": "a36b3ac89382698808497a41ace842e0692df9dcdec7511bc71a88d4d938f409",
+      "sha256": "b5f696f9fbc56faf82f88a5f991bdd5e826eab7ff010e50248c4897a0f057b9e",
       "source": "docs/platform.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/platform/"
     },
     {
-      "bytes": 771,
+      "bytes": 1696,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/concepts/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/concepts/index.md",
-      "sha256": "6459a78df9fa422ac6760d11c591743d4438540eb88c7181ec148fcb80ffb05a",
+      "sha256": "2f635e2df7917757236b806f79dd73db67a290d7bcaabf8df1d4ef0e0d2f0479",
       "source": "docs/concepts.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/concepts/"
     },
     {
-      "bytes": 1643,
+      "bytes": 1633,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/glossary/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/glossary/index.md",
-      "sha256": "0c01322fff633a1d420fa3b0f4ee246124802f6b33bb0d4827b5d12fb9b56e09",
+      "sha256": "1072bd23e3a0d11278e9e01a9f0744615343a646abb257a2f5dc6f8e2f5109d4",
       "source": "docs/glossary.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/glossary/"
     },
     {
-      "bytes": 1126,
+      "bytes": 1173,
       "canonical_url": "https://knuckles-team.github.io/frigate-mcp/spec-delivery/",
       "markdown_url": "https://knuckles-team.github.io/frigate-mcp/spec-delivery/index.md",
-      "sha256": "a04561be8b13375c8f431d999cd036da3d14b5e4f710d7a09abed33957bcb4d6",
+      "sha256": "9e1d6b16965032e1e9d92ae8cc3349157614c6ff88a4fd5a8cdda86f46fb0514",
       "source": "docs/spec-delivery.md",
       "url": "https://knuckles-team.github.io/frigate-mcp/spec-delivery/"
     }

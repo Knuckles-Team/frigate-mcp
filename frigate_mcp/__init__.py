@@ -1,16 +1,29 @@
-#!/usr/bin/env python
+"""Frigate NVR connector: the published API catalog as one typed tool per operation."""
+
+from __future__ import annotations
 
 import importlib
 import inspect
-import warnings
 
-warnings.filterwarnings("ignore", message=".*urllib3.*or chardet.*")
+from scion_sdk.connector import Connector
 
-__all__: list[str] = []
+from .error_authority import FRIGATE_CONFIG_INVALID, FRIGATE_NOT_CONFIGURED
 
-CORE_MODULES = [
-    "frigate_mcp.api",
-    "frigate_mcp.error_authority",
+connector = Connector(
+    instructions=(
+        "Frigate NVR connector: every operation of Frigate's published API as one "
+        "typed tool (frigate_<method>_<path>). Reads cover cameras, events, "
+        "detection metadata, recordings, media and configuration; writes are "
+        "guarded by the operator's write switch plus a confirmation, and the "
+        "session credential is a server-side reference, never a tool argument."
+    ),
+    tools="frigate_mcp.mcp",
+)
+
+__all__: list[str] = [
+    "FRIGATE_CONFIG_INVALID",
+    "FRIGATE_NOT_CONFIGURED",
+    "connector",
 ]
 
 OPTIONAL_MODULES = {
@@ -33,22 +46,16 @@ def _expose_members(module):
             "_"
         ):
             globals()[name] = obj
-            __all__.append(name)
+            if name not in __all__:
+                __all__.append(name)
 
 
-for module_name in CORE_MODULES:
-    try:
-        module = importlib.import_module(module_name)
-        _expose_members(module)
-    except ImportError:
-        pass
-
-for module_name, extra_name in OPTIONAL_MODULES.items():
-    module = _import_module_safely(module_name)
-    if module is not None:
-        _expose_members(module)
-        globals()[f"_{extra_name.upper()}_AVAILABLE"] = True
+for _module_name, _extra_name in OPTIONAL_MODULES.items():
+    _module = _import_module_safely(_module_name)
+    if _module is not None:
+        _expose_members(_module)
+        globals()[f"{_extra_name.upper()}_AVAILABLE"] = True
     else:
-        globals()[f"_{extra_name.upper()}_AVAILABLE"] = False
+        globals()[f"{_extra_name.upper()}_AVAILABLE"] = False
 
-__all__.extend(["_MCP_AVAILABLE"])
+__all__.append("_MCP_AVAILABLE")
