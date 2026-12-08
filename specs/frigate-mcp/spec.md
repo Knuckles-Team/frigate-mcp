@@ -38,9 +38,60 @@ repaired in memory only where it is incomplete, and every repair is
 deterministic and never adds or removes an operation. Changing the pinned
 source is a reviewed act with a recorded provenance update, not a silent edit.
 
+## User Scenarios & Testing
+
+### User Story 1 - The catalog served as one governed surface (Priority: P1)
+
+An operator serves every published Frigate operation as exactly one typed MCP tool on the connector's own surface, so autonomous callers reach cameras, events, clips, recordings and configuration through one governed boundary instead of hand-rolled HTTP.
+
+**Acceptance Scenarios**:
+
+1. **Given** the pinned OpenAPI document, **When** the server builds from the declared connector, **Then** exactly one tool per operation registers on the server's own surface under its catalog name.
+2. **Given** no configured instance, **When** any tool is called, **Then** the call refuses with the typed not-configured code and the refusal is audited.
+
+### User Story 2 - Credentials and confirmed writes (Priority: P1)
+
+An operator configures the instance origin and the session token through server-side credential references and keeps writes off until the operator switches them on, so a compromised caller cannot change the NVR configuration or move cameras.
+
+**Acceptance Scenarios**:
+
+1. **Given** the write switch off, **When** a non-GET tool runs, **Then** it refuses and records the refusal.
+2. **Given** the switch on and the caller's explicit confirmation, **When** a write runs, **Then** the resolved token travels only as the session cookie and the send is audited.
+
+### User Story 3 - Bounded event, media and timeline reads (Priority: P1)
+
+An operator reads events, clips, snapshots, thumbnails, timelines and recordings through bounded, paginated reads, so a caller can page a large event history and retrieve media without unbounded responses.
+
+**Acceptance Scenarios**:
+
+1. **Given** a paged events query, **When** the tool runs with limit and offset, **Then** the request carries them unchanged and the array reply arrives as the result wrapper.
+2. **Given** a snapshot or clip read, **When** the tool runs, **Then** the binary body arrives as a bounded envelope naming its media type, size, sha256 and base64 content.
+
+### Edge Cases
+
+- A stale pinned-document sha256 refuses the build before any tool registers.
+- A malformed JSON reply surfaces as a client-side runtime error, never a silent empty result.
+- A redirect to an unapproved origin is refused before any credential travels.
+- An oversized media response is cut at the response bound.
+- A write without explicit confirmation is refused even with the operator switch on.
+
 ## Requirements
 
 See [requirements.md](requirements.md), [plan.md](plan.md), and
 [test-spec.md](test-spec.md).
 Existing test references identify verification targets. They do not establish
 delivery.
+
+## Success Criteria
+
+- **SC-001**: The served surface equals the pinned catalog — 179 tools, one per operation, on the server's own surface, with input schemas derived from the operations. Rows: `CONN-FRIGATE-MCP-R001`.
+- **SC-002**: The token resolves only from a server-side credential reference into the session cookie; it appears in no tool schema, tool argument or committed file. Rows: `CONN-FRIGATE-MCP-R002`.
+- **SC-003**: Every non-GET operation refuses without the operator switch and the caller's explicit confirmation, and every decision lands in the audit log. Rows: `CONN-FRIGATE-MCP-R007`.
+- **SC-004**: Every call carries a finite timeout, one attempt, refused redirects and a bounded response. Rows: `CONN-FRIGATE-MCP-R003`.
+- **SC-005**: Reads paginate per the backend contract, and binary media arrives as bounded envelopes. Rows: `CONN-FRIGATE-MCP-R005`, `CONN-FRIGATE-MCP-R006`.
+
+## Assumptions
+
+- The operator provisions the Frigate instance and its session token; the connector never creates credentials or grants access.
+- The SDK provides the server factory, credential references, TLS profile resolution, the governed client and the content registration.
+- The backend's published OpenAPI document is the catalog authority for the served version; a version change is a reviewed re-pin with a recorded provenance update.

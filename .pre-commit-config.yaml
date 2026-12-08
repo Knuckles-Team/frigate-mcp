@@ -9,6 +9,10 @@ repos:
   rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
   hooks:
   - id: trailing-whitespace
+    # The pinned vendor OpenAPI document is committed byte-for-byte from the
+    # upstream release with its sha256 recorded beside it; a whitespace fixer
+    # would break the pin the catalog-parity row verifies.
+    exclude: ^frigate_mcp/api_spec/frigate\.openapi\.yaml$
   - id: end-of-file-fixer
   - id: check-merge-conflict
   - id: check-yaml
