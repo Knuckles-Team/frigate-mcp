@@ -1,0 +1,171 @@
+{
+  "applicability": {
+    "access_policy": true,
+    "capabilities": true,
+    "content": true,
+    "deployment": false,
+    "discoverability": true,
+    "errors": true,
+    "measurement": false,
+    "provenance": true
+  },
+  "budgets": {
+    "curated_chars": 24000,
+    "full_chars": 0,
+    "full_effective_chars": 0,
+    "full_requested": false,
+    "summary_chars": 800
+  },
+  "capabilities": {
+    "a2a": {
+      "applicable": false
+    },
+    "api": {
+      "applicable": true,
+      "artifact": "docs/capabilities/api.json"
+    },
+    "mcp": {
+      "applicable": true,
+      "artifact": "docs/capabilities/mcp.json"
+    },
+    "skills": {
+      "applicable": true,
+      "path": "frigate_mcp/skills"
+    }
+  },
+  "capability_evidence": {
+    "api": {
+      "artifact": "docs/capabilities/api.json",
+      "artifact_sha256": "56e0b33836362f4d2166746abc71dcb74c0aa512e0562e8f746d1342b3534449",
+      "source": "frigate_mcp/api/__init__.py",
+      "source_sha256": "163db5f8c42a0ba745518a06a434a7e2c9367c07fc8475203dc5b49a8b6b8e88"
+    },
+    "mcp": {
+      "artifact": "docs/capabilities/mcp.json",
+      "artifact_sha256": "eb3c263f97afbfb3c5dbef98c75a404f7b723a8b0d53a536dfad50629ec934de",
+      "http_transport": "true",
+      "source": "frigate_mcp/mcp_server.py",
+      "source_sha256": "982fa1672570a491db53e0a6fd4f08c00507a3fe66f0085b25dc5f57e417f4a1"
+    }
+  },
+  "content_signals": {
+    "policy": "unset"
+  },
+  "generated": [
+    "llms.txt",
+    "llms-sections/home/llms.txt",
+    "llms-sections/overview/llms.txt",
+    "llms-sections/architecture/llms.txt",
+    "llms-sections/installation/llms.txt",
+    "llms-sections/deployment/llms.txt",
+    "llms-sections/usage-api-cli-mcp/llms.txt",
+    "llms-sections/backing-platform-frigate-mcp/llms.txt",
+    "llms-sections/concepts/llms.txt",
+    "llms-sections/glossary/llms.txt",
+    "llms-sections/spec-delivery/llms.txt",
+    "markdown-mirror-manifest.json",
+    ".well-known/agent-skills.json",
+    ".well-known/api-catalog",
+    ".well-known/mcp-server-card.json"
+  ],
+  "generator_version": "1.0.0",
+  "project": {
+    "kind": "package",
+    "name": "frigate-mcp"
+  },
+  "provenance": {
+    "applicability_sha256": "9d3c3e1efdd0a8672a2e912f3006e8c14bddc5dd4f131e2f622c8280de24cd6c",
+    "mkdocs_sha256": "5f975f7d1dd082b633d89088fb3bbd6db07778b1abab0c2b20f82caf1d8931b1",
+    "pages": [
+      {
+        "bytes": 1596,
+        "sha256": "4bab6e7c64dd8e9794377b80cfdba6df534beb8309fe30998fd296a26ee208cd",
+        "source": "docs/index.md"
+      },
+      {
+        "bytes": 997,
+        "sha256": "83ed2a1e956b1d77b418083d22033624349142762680e8ade9e64e310620ede9",
+        "source": "docs/overview.md"
+      },
+      {
+        "bytes": 1909,
+        "sha256": "22d6518c2422ca0ee31afbb3d8415321a46299d33f543ca2d597326b97237065",
+        "source": "docs/architecture.md"
+      },
+      {
+        "bytes": 737,
+        "sha256": "f53850e16fd45538b6318557a36090dc12734539fbc889acd2019838a26f78e6",
+        "source": "docs/installation.md"
+      },
+      {
+        "bytes": 4421,
+        "sha256": "5fed5d0f9e3382073e5b9b0896c3f7f0f2b77446b5b1b96290f9f050786c2b5e",
+        "source": "docs/deployment.md"
+      },
+      {
+        "bytes": 1372,
+        "sha256": "83e3faf385ad10fbf16ae6c4fd6053fb7e12f80dfe7159dd725b388ff28bac44",
+        "source": "docs/usage.md"
+      },
+      {
+        "bytes": 713,
+        "sha256": "a36b3ac89382698808497a41ace842e0692df9dcdec7511bc71a88d4d938f409",
+        "source": "docs/platform.md"
+      },
+      {
+        "bytes": 771,
+        "sha256": "6459a78df9fa422ac6760d11c591743d4438540eb88c7181ec148fcb80ffb05a",
+        "source": "docs/concepts.md"
+      },
+      {
+        "bytes": 1643,
+        "sha256": "0c01322fff633a1d420fa3b0f4ee246124802f6b33bb0d4827b5d12fb9b56e09",
+        "source": "docs/glossary.md"
+      },
+      {
+        "bytes": 1126,
+        "sha256": "a04561be8b13375c8f431d999cd036da3d14b5e4f710d7a09abed33957bcb4d6",
+        "source": "docs/spec-delivery.md"
+      }
+    ],
+    "url_contract": "mkdocs-static/v2"
+  },
+  "schema_version": "agent-readiness/v1",
+  "standards": [
+    {
+      "id": "RFC 3986",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 9264",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 9727",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 8414",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 9728",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "Agent Documentation Standard vNext",
+      "kind": "draft",
+      "level": "draft"
+    },
+    {
+      "id": "Concept IDs and AGENTS",
+      "kind": "convention",
+      "level": "advisory"
+    }
+  ]
+}

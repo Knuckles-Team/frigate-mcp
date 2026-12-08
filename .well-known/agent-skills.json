@@ -1,0 +1,10 @@
+{
+  "schema_version": "agent-skills/v1",
+  "skills": [
+    {
+      "description": ">-",
+      "name": "frigate-starter",
+      "path": "frigate_mcp/skills/frigate-starter/SKILL.md"
+    }
+  ]
+}

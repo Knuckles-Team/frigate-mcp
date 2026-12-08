@@ -1,0 +1,87 @@
+{
+  "applicable": true,
+  "entries": [
+    {
+      "bytes": 1596,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/index.md",
+      "sha256": "4bab6e7c64dd8e9794377b80cfdba6df534beb8309fe30998fd296a26ee208cd",
+      "source": "docs/index.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/"
+    },
+    {
+      "bytes": 997,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/overview/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/overview/index.md",
+      "sha256": "83ed2a1e956b1d77b418083d22033624349142762680e8ade9e64e310620ede9",
+      "source": "docs/overview.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/overview/"
+    },
+    {
+      "bytes": 1909,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/architecture/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/architecture/index.md",
+      "sha256": "22d6518c2422ca0ee31afbb3d8415321a46299d33f543ca2d597326b97237065",
+      "source": "docs/architecture.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/architecture/"
+    },
+    {
+      "bytes": 737,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/installation/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/installation/index.md",
+      "sha256": "f53850e16fd45538b6318557a36090dc12734539fbc889acd2019838a26f78e6",
+      "source": "docs/installation.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/installation/"
+    },
+    {
+      "bytes": 4421,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/deployment/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/deployment/index.md",
+      "sha256": "5fed5d0f9e3382073e5b9b0896c3f7f0f2b77446b5b1b96290f9f050786c2b5e",
+      "source": "docs/deployment.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/deployment/"
+    },
+    {
+      "bytes": 1372,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/usage/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/usage/index.md",
+      "sha256": "83e3faf385ad10fbf16ae6c4fd6053fb7e12f80dfe7159dd725b388ff28bac44",
+      "source": "docs/usage.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/usage/"
+    },
+    {
+      "bytes": 713,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/platform/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/platform/index.md",
+      "sha256": "a36b3ac89382698808497a41ace842e0692df9dcdec7511bc71a88d4d938f409",
+      "source": "docs/platform.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/platform/"
+    },
+    {
+      "bytes": 771,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/concepts/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/concepts/index.md",
+      "sha256": "6459a78df9fa422ac6760d11c591743d4438540eb88c7181ec148fcb80ffb05a",
+      "source": "docs/concepts.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/concepts/"
+    },
+    {
+      "bytes": 1643,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/glossary/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/glossary/index.md",
+      "sha256": "0c01322fff633a1d420fa3b0f4ee246124802f6b33bb0d4827b5d12fb9b56e09",
+      "source": "docs/glossary.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/glossary/"
+    },
+    {
+      "bytes": 1126,
+      "canonical_url": "https://knuckles-team.github.io/frigate-mcp/spec-delivery/",
+      "markdown_url": "https://knuckles-team.github.io/frigate-mcp/spec-delivery/index.md",
+      "sha256": "a04561be8b13375c8f431d999cd036da3d14b5e4f710d7a09abed33957bcb4d6",
+      "source": "docs/spec-delivery.md",
+      "url": "https://knuckles-team.github.io/frigate-mcp/spec-delivery/"
+    }
+  ],
+  "schema_version": "agent-readiness/v1",
+  "url_contract": "mkdocs-static/v2"
+}

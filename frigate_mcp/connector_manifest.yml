@@ -1,0 +1,47 @@
+{
+  "connector": "frigate-mcp",
+  "ontology_source": "frigate",
+  "schema_version": "1",
+  "resources": [
+    {
+      "name": "FrigateResource"
+    },
+    {
+      "name": "Document"
+    },
+    {
+      "name": "MediaAsset"
+    }
+  ],
+  "identity": {
+    "id_field": {
+      "FrigateResource": "id"
+    },
+    "title_field": {
+      "FrigateResource": "name"
+    }
+  },
+  "schema_mappings": {
+    "FrigateResource": {
+      "fields": {
+        "name": "xsd:string"
+      }
+    }
+  },
+  "sync": [],
+  "provenance": {
+    "generated_by": "mcp-builder/scripts/scaffold_package.py",
+    "source_artifacts": [
+      "ontology/frigate.ttl"
+    ],
+    "integrity": {
+      "algorithm": "sha256",
+      "hash": "358b28d4868d439b7766c7c5839472d359934d6db75eae0fed4448148a42814f"
+    }
+  },
+  "review_todos": [
+    "Replace the starter resource mapping with the reviewed source model.",
+    "Declare real source presets and matching sync entries before certification.",
+    "Integrity is an ontology byte hash, not canonical RDF or release certification."
+  ]
+}

@@ -1,0 +1,1 @@
+{"applicable": true, "surface": "mcp", "version": "capability/v1", "http_transport": true, "source": "frigate_mcp/mcp_server.py"}

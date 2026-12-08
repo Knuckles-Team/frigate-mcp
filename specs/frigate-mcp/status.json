@@ -1,0 +1,50 @@
+{
+  "schema_version": 2,
+  "spec_id": "CONN-FRIGATE-MCP",
+  "owner_repo": "frigate-mcp",
+  "delivery_state": "SPECIFIED",
+  "requirement_ids": [
+    "CONN-FRIGATE-MCP-R001",
+    "CONN-FRIGATE-MCP-R002",
+    "CONN-FRIGATE-MCP-R003",
+    "CONN-FRIGATE-MCP-R004",
+    "CONN-FRIGATE-MCP-R005"
+  ],
+  "requirements": [
+    {
+      "id": "CONN-FRIGATE-MCP-R001",
+      "title": "Credential references",
+      "delivery_state": "SPECIFIED",
+      "landed_in": [],
+      "verified_by": []
+    },
+    {
+      "id": "CONN-FRIGATE-MCP-R002",
+      "title": "Bounded API requests",
+      "delivery_state": "SPECIFIED",
+      "landed_in": [],
+      "verified_by": []
+    },
+    {
+      "id": "CONN-FRIGATE-MCP-R003",
+      "title": "MCP registration",
+      "delivery_state": "SPECIFIED",
+      "landed_in": [],
+      "verified_by": []
+    },
+    {
+      "id": "CONN-FRIGATE-MCP-R004",
+      "title": "Native content contracts",
+      "delivery_state": "SPECIFIED",
+      "landed_in": [],
+      "verified_by": []
+    },
+    {
+      "id": "CONN-FRIGATE-MCP-R005",
+      "title": "Typed source observations",
+      "delivery_state": "SPECIFIED",
+      "landed_in": [],
+      "verified_by": []
+    }
+  ]
+}
