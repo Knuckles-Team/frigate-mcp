@@ -1,12 +1,30 @@
-# Frigate Mcp engineering contract
+# Frigate MCP engineering contract
+
+<!-- agent-contract:start -->
+## Agent contract
+
+Tool-neutral rules for any AI agent or human working in this repository. This block is maintained by the fleet standard; edit outside the markers.
+
+- **Owner boundary:** this repository owns one external system's calls, mappings and MCP tools (spec prefix `CONN-FRIGATE-MCP-`); it depends on the connector SDK only. Feature routing across repositories: [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md).
+- **Setup:** `uv sync --extra test` installs the locked environment and its declared test dependencies; `uv run pre-commit install` installs the git hooks.
+- **Gates:** `uvx pre-commit run --all-files` must pass before you push. Do not bypass hooks to get green.
+- **Commits:** one logical change per commit with a `Spec: <ID>` trailer (or `Spec: none (<reason>)`), plus a `Co-Authored-By:` trailer naming the assisting agent. Stage explicit paths only; never `git add -A` or `git add .`. Use your own configured Git identity, never a tool or bot name.
+- **Org rules:** [organization AGENTS.md](https://github.com/Knuckles-Team/.github/blob/main/AGENTS.md).
+<!-- agent-contract:end -->
 
 ## Architecture
 
-`frigate_mcp/api/` owns service operations; `mcp/` adapts them to tools.
-The connector SDK owns HTTP, credential references, TLS, server policy,
-registration, content publication and ingestion transport. The graph engine
-owns durable storage and semantics. Optional orchestration belongs to
-agent-utilities and must not become an MCP dependency.
+The pinned OpenAPI catalog (`frigate_mcp/api_spec/`, byte-for-byte from the
+upstream Frigate release) is the single source of the tool surface:
+`backend_spec.py` and `backend_catalog.py` generate the typed catalog tools --
+one tool per published operation, named `frigate_<method>_<path slug>` -- and
+`backend.py` registers them on the connector server under governance
+middleware (write classes, confirmations, typed refusals, audit).
+`auth.py`, `bounds.py` and `media.py` own the governed HTTP client:
+server-side credential references, origin rules, TLS profile, response bounds
+and the deterministic binary-media envelope. `mcp_server.py` builds the served
+connector through the SDK. Skills, prompts and the ontology ship as packaged
+content data.
 
 ## Setup and commands
 
@@ -14,8 +32,10 @@ Use the repository's locked environment. Install its declared test dependencies
 and pre-commit before running `pre-commit run --all-files` and `pytest -q`.
 The shared pipelines hooks own scanner versions and gate policy; provision
 those tools through the approved development environment, never a hook-time
-installer. Generate schemas with `python scripts/generate_tool_schemas.py`,
-then check them with `--check`. Run `mkdocs build --strict` for documentation.
+installer. The served tool surface must equal the pinned catalog; the parity,
+credential, bounds, media, pagination and governance suites enforce that with
+a mocked transport -- no live service is needed to run them. Run
+`mkdocs build --strict` for documentation.
 
 ## Development rules
 

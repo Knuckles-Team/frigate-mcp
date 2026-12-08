@@ -1,4 +1,3 @@
-INHERIT: .pipeline-theme/templates/mkdocs-theme/base.mkdocs.yml
 site_name: "frigate-mcp"
 site_description: "Frigate Mcp API + MCP Server"
 site_url: "https://knuckles-team.github.io/frigate-mcp/"
@@ -6,6 +5,23 @@ repo_name: "Knuckles-Team/frigate-mcp"
 repo_url: "https://github.com/Knuckles-Team/frigate-mcp"
 edit_uri: "edit/main/docs/"
 copyright: "Copyright &copy; Knuckles-Team — MIT licensed"
+
+theme:
+  name: material
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - navigation.instant
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
 
 plugins:
   - search

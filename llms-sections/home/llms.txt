@@ -5,6 +5,6 @@
 
 ## Home
 
-- [Home](https://knuckles-team.github.io/frigate-mcp/) — Frigate Mcp API + MCP Server using the connector SDK — a typed, action-routed connector.
+- [Home](https://knuckles-team.github.io/frigate-mcp/) — Frigate NVR connector + MCP server built on the scion-sdk connector contracts — the published Frigate API served as one typed tool per operation.
 
 Standards maturity and scope: [root documentation index](../../llms.txt).

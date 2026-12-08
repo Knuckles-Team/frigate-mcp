@@ -5,15 +5,15 @@
 
 ## Home
 
-- [Home](https://knuckles-team.github.io/frigate-mcp/) — Frigate Mcp API + MCP Server using the connector SDK — a typed, action-routed connector.
+- [Home](https://knuckles-team.github.io/frigate-mcp/) — Frigate NVR connector + MCP server built on the scion-sdk connector contracts — the published Frigate API served as one typed tool per operation.
 
 ## Overview
 
-- [Overview](https://knuckles-team.github.io/frigate-mcp/overview/) — > Category: Integration | Ecosystem Role: MCP Server > Built on agent-connector-sdk.
+- [Overview](https://knuckles-team.github.io/frigate-mcp/overview/) — > Category: Integration | Ecosystem Role: MCP Server > Built on scion-sdk.
 
 ## Architecture
 
-- [Architecture](https://knuckles-team.github.io/frigate-mcp/architecture/) — The frigate-mcp package owns external-system operations and source mappings. The shared connector SDK owns reusable runtime contracts.
+- [Architecture](https://knuckles-team.github.io/frigate-mcp/architecture/) — The frigate-mcp package owns the Frigate NVR integration: the pinned API catalog, the generated tool surface and its governance. The scion-sdk owns the reusable runtime contracts: HTTP transport policy, credential references, TLS profiles, server policy, registration, content publication and ingestion transport.
 
 ## Installation
 
@@ -29,11 +29,11 @@
 
 ## Backing Platform (Frigate Mcp)
 
-- [Backing Platform (Frigate Mcp)](https://knuckles-team.github.io/frigate-mcp/platform/) — frigate-mcp is a client of a backing service instance. This page provides a Docker recipe for deploying one locally as an operator-selected provider endpoint.
+- [Backing Platform (Frigate Mcp)](https://knuckles-team.github.io/frigate-mcp/platform/) — frigate-mcp is a client of a Frigate NVR instance. Frigate is an open-source network video recorder with AI detection; this page provides a Docker recipe for deploying one locally as an operator-selected provider endpoint.
 
 ## Concepts
 
-- [Concepts](https://knuckles-team.github.io/frigate-mcp/concepts/) — > Prefix: CONCEPT:FRIGATE- > Version: 0.1.0 > Bridge: CONCEPT:ECO-4.0 (Unified Toolkit Ingestion)
+- [Concepts](https://knuckles-team.github.io/frigate-mcp/concepts/) — > Prefix: CONCEPT:FRIGATE- > Version: 0.1.0
 
 ## Glossary
 

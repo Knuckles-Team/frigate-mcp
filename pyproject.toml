@@ -1,49 +1,40 @@
 [build-system]
-requires = [ "setuptools>=80.9.0", "wheel",]
+requires = [ "setuptools>=84.0.0", "wheel",]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "frigate-mcp"
 version = "0.1.0"
-description = "Frigate Mcp API + MCP Server"
+description = "Frigate NVR API connector and MCP server: the published OpenAPI catalog as one typed tool per operation"
 readme = "README.md"
 classifiers = [ "Development Status :: 4 - Beta", "License :: OSI Approved :: MIT License", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
 requires-python = ">=3.12, <3.15"
-dependencies = [
-    "agent-connector-sdk>=0.1.0,<1",
-]
+dependencies = [ "scion-sdk[mcp]>=0.15.1,<0.16", "pyyaml>=6.0,<7",]
 [[project.authors]]
 name = "Repository Maintainers"
+email = "maintainers@knuckles.team"
 
 [project.license]
 text = "MIT"
 
 [project.optional-dependencies]
-mcp = [ "agent-connector-sdk>=0.1.0,<1",]
-all = [
-    "agent-connector-sdk>=0.1.0,<1",
-]
+mcp = [ "scion-sdk[mcp]>=0.15.1,<0.16",]
+all = [ "scion-sdk[mcp]>=0.15.1,<0.16",]
 test = [
-    "pytest-xdist>=3.6.0", "pytest", "pytest-asyncio", "pytest-cov",]
+    "pytest-xdist>=3.8.0", "pytest>=9.1.1", "pytest-asyncio>=1.4.0", "pytest-cov>=7.1.0",
+    "pytest-timeout>=2.4.0",]
 
 [project.scripts]
 frigate-mcp = "frigate_mcp.mcp_server:mcp_server"
 
-
-# Fleet contribution (CONCEPT:OS-5.52 / AU-KG.ontology.federation-provider-leg): advertise this
-# package's skills, prompts, OWL/RDF ontology, and source-connector presets so
-# agent-utilities discovers + federates them without importing this package's agent code.
-[project.entry-points."agent_utilities.skill_providers"]
-frigate-mcp = "frigate_mcp.skills"
-
-[project.entry-points."agent_utilities.prompt_providers"]
+# Fleet contribution: advertise this package's prompts through the SDK's
+# prompt-provider discovery, alongside the one declared connector identity.
+[project.entry-points."scion_sdk.prompt_providers"]
 frigate-mcp = "frigate_mcp.prompts"
 
-[project.entry-points."agent_utilities.ontology_providers"]
-frigate-mcp = "frigate_mcp.ontology"
-
-[project.entry-points."agent_utilities.source_connector_providers"]
-frigate-mcp = "frigate_mcp.connectors"
+# The one declared connector identity: the fleet name (SCION-CONNECTOR-CONTROL-R071).
+[project.entry-points."scion_sdk.connector"]
+frigate-mcp = "frigate_mcp:connector"
 
 [tool.uv.workspace]
 members = ["."]
@@ -84,7 +75,7 @@ dev = [
 ]
 
 [tool.setuptools.package-data]
-frigate_mcp = [ "mcp_config.json", "prompts/**", "skills/**", "ontology/**", "connectors/**", "connector_manifest.yml",]
+frigate_mcp = [ "api_spec/*.yaml", "api_spec/*.json", "mcp_config.json", "prompts/**", "skills/**", "ontology/**", "connectors/**", "connector_manifest.yml",]
 
 [tool.ruff.lint]
 select = [ "E", "F", "I", "UP", "B",]

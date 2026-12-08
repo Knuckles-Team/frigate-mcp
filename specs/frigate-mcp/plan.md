@@ -47,18 +47,34 @@ write switch, and the audit log.
 references only when a client is requested, places the resolved token as the
 `frigate_token` cookie, and enforces the origin, TLS, timeout, attempt,
 redirect, and response-size bounds.
-`frigate_mcp/mcp/__init__.py` mounts the operation server under the `frigate`
-namespace so served names are `frigate_<operation>`.
+`frigate_mcp/mcp/__init__.py` registers the catalog tools on the connector
+server itself, so the served names are `frigate_<operation>` on the server's
+own surface (the connector-surface standard counts tools there; a mounted
+sub-server is invisible to that read).
 
 ## Content and contracts
 
-The server serves package prompts, skills, ontology, and
-`connector_manifest.yml` through the SDK content registration. The manifest
-declares the packaged resources; review its starter mappings before relying on
-them for source certification.
+The server serves the packaged prompts, skills and ontology through the SDK
+content registration. `frigate_mcp/connector_sources.py` declares the
+ingestible data sources by served tool name (the events source over
+`frigate_get_events`); `frigate_mcp/connector_contracts.py` declares the
+tool-use contracts, links, data locations and business roles over the whole
+catalog.
 
 ## Verification
 
 Mocked-transport tests cover every tool's schema, dispatch, and error paths
 without a live service. Live endpoint checks are separate, recorded evidence;
 mocked coverage never certifies a live endpoint.
+
+## Amendments
+
+- 2026-12-08: Registration architecture corrected during delivery. The plan
+  first mounted a backend sub-server under the `frigate` namespace; the
+  connector-surface standard counts the tools a built server registers on
+  itself, and a mount is invisible to that read. `backend.py` now registers
+  the catalog tools on the connector server under their served names, bound
+  by `tests/test_catalog_parity.py::test_the_production_server_registers_the_catalog_on_its_own_surface`.
+- 2026-12-08: The `connector_manifest.yml` reference above described scaffold
+  intent, not the delivery. The packaged content is prompts, skills and the
+  ontology; data sources are declared in `frigate_mcp/connector_sources.py`.
