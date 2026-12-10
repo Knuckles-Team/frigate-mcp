@@ -15,7 +15,7 @@ The connector serves the Frigate NVR HTTP API as one governed MCP boundary. The 
 - **Target Platform:** any platform the SDK server factory supports; stdio and HTTP transports
 - **Project Type:** connector
 - **Performance Goals:** N/A — a single-operator NVR integration; the bounds row caps response size and attempts instead
-- **Constraints:** one attempt per call, refused redirects, bounded responses; writes off by default; the token is never a tool argument
+- **Constraints:** one attempt per call, no followed redirects, bounded responses; writes off by default; the token is never a tool argument
 - **Scale/Scope:** 179 catalog operations; one configured instance per deployment
 
 ## Constitution Check
@@ -62,7 +62,7 @@ No unknowns. Every Technical Context value was resolved before the first edit: t
 - **Dependency direction:** the connector depends on the public scion-sdk surface only; nothing in the fleet depends on this package at runtime.
 - **Interface depth:** None beyond the SDK's tool surface — the connector adds no new abstraction; it registers catalog tools through the SDK's existing registration path and governs them with one middleware.
 - **Special cases:** binary media endpoints are wrapped into bounded JSON envelopes; the events array is served as a result wrapper; the config save carries a plain-text body; long served names come from the catalog, never from the provider's truncation.
-- **State:** stateless — no server-side state between requests; the only configuration is the operator's environment, resolved per request through credential references.
+- **State:** stateless — no server-side state between requests; the only configuration is the operator's environment, read once when the server builds; the credential reference resolves at that build, not per request (`frigate_mcp/auth.py:115`).
 - **Environment:** Python 3.12; stdio and HTTP transports per the SDK factory; the configured origin, TLS profile and write switch come from the environment.
 
 ```mermaid
