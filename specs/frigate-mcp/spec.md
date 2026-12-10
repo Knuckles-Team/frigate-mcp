@@ -47,7 +47,7 @@ An operator serves every published Frigate operation as exactly one typed MCP to
 **Acceptance Scenarios**:
 
 1. **Given** the pinned OpenAPI document, **When** the server builds from the declared connector, **Then** exactly one tool per operation registers on the server's own surface under its catalog name.
-2. **Given** no configured instance, **When** any tool is called, **Then** the call refuses with the typed not-configured code and the refusal is audited.
+2. **Given** no configured instance, **When** any tool is called, **Then** the call refuses with the typed not-configured code in the cancelled payload and sends no request.
 
 ### User Story 2 - Credentials and confirmed writes (Priority: P1)
 
@@ -71,7 +71,7 @@ An operator reads events, clips, snapshots, thumbnails, timelines and recordings
 
 - A stale pinned-document sha256 refuses the build before any tool registers.
 - A malformed JSON reply surfaces as a client-side runtime error, never a silent empty result.
-- A redirect to an unapproved origin is refused before any credential travels.
+- A redirect is never followed: the client returns the redirect response to the caller and sends no second request, so no credential travels to another origin.
 - An oversized media response is cut at the response bound.
 - A write without explicit confirmation is refused even with the operator switch on.
 
@@ -86,8 +86,8 @@ delivery.
 
 - **SC-001**: The served surface equals the pinned catalog — 179 tools, one per operation, on the server's own surface, with input schemas derived from the operations. Rows: `CONN-FRIGATE-MCP-R001`.
 - **SC-002**: The token resolves only from a server-side credential reference into the session cookie; it appears in no tool schema, tool argument or committed file. Rows: `CONN-FRIGATE-MCP-R002`.
-- **SC-003**: Every non-GET operation refuses without the operator switch and the caller's explicit confirmation, and every decision lands in the audit log. Rows: `CONN-FRIGATE-MCP-R007`.
-- **SC-004**: Every call carries a finite timeout, one attempt, refused redirects and a bounded response. Rows: `CONN-FRIGATE-MCP-R003`.
+- **SC-003**: Every non-GET operation refuses without the operator switch and the caller's explicit confirmation, and every write decision past the configuration gate (refused, unconfirmed, sent) lands in the audit log. Rows: `CONN-FRIGATE-MCP-R007`.
+- **SC-004**: Every call carries a finite timeout, one attempt, no followed redirects and a bounded response. Rows: `CONN-FRIGATE-MCP-R003`.
 - **SC-005**: Reads paginate per the backend contract, and binary media arrives as bounded envelopes. Rows: `CONN-FRIGATE-MCP-R005`, `CONN-FRIGATE-MCP-R006`.
 
 ## Assumptions

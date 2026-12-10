@@ -6,7 +6,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 - Entry point: `frigate_mcp/mcp_server.py:13` (`build_server`) builds the declared connector.
 - Caller: `frigate_mcp/mcp/__init__.py:42` (`register_backend_tools`) builds the gate and registers the catalog.
-- Gate: `frigate_mcp/mcp/__init__.py:24` turns unusable settings into a refusing gate and never raises.
+- Gate: `frigate_mcp/mcp/__init__.py:24` turns unusable settings (a configuration, value, OS, runtime or lookup error) into a refusing gate instead of raising.
 - Provider: `frigate_mcp/backend.py:220` (`build_provider`) builds one tool per catalog operation.
 - Registration: `frigate_mcp/backend.py:249` (`register_backend`) attaches the provider and the governance middleware.
 - Governance: `frigate_mcp/backend.py:166` (`BackendGovernance`) decides every call at `frigate_mcp/backend.py:174` and every write at `frigate_mcp/backend.py:196`.
@@ -34,7 +34,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - A-2: The pinned catalog is the one authority for the served surface. Status: resolved-by-fact `frigate_mcp/backend_spec.py:186`. Decision: refuse the build on a digest mismatch.
 - A-3: The method and path decide the write class. Status: resolved-by-fact `frigate_mcp/backend_spec.py:79`. Decision: classify every non-GET operation as a write.
 - A-4: An unconfirmed write refuses with the cancelled payload. Status: decided D-1. Decision: the contract names `CONFIRMATION_REQUIRED` as the documented code; the wire carries `cancelled` and the reason text.
-- A-5: The SDK governs the HTTP transport. Status: resolved-by-fact `frigate_mcp/backend.py:220`. Decision: reuse the SDK client and add no transport code.
+- A-5: The SDK governs the HTTP transport. Status: resolved-by-fact `frigate_mcp/auth.py:132` (the client comes from the SDK `build_http_client`). Decision: reuse the SDK client and add no transport code.
 
 ## Gap sweep
 
@@ -54,7 +54,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - cross-repo-index: none found with `pipelines-hook spec-id-index`; no row of another repository is cited
 - constitution: none found
 - ecosystem-boundaries: none found; the connector owns the Frigate calls and mappings, and the SDK owns transport and confirmation
-- C-1: The contract names `CONFIRMATION_REQUIRED` for a write, but the unconfirmed payload carries `cancelled` and a reason text only. Resolution: decided D-1.
+- C-1: The contract names `CONFIRMATION_REQUIRED` for a write, but the unconfirmed payload (`frigate_mcp/backend.py:212`) carries `cancelled`, the operation, the write class and, only when the client cannot elicit, a reason text with no code. The other refusals carry their code in `reason` (`frigate_mcp/backend.py:131`). Resolution: decided D-1.
 
 ## Decisions
 
@@ -71,5 +71,9 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 ## Review
 
 Author: connector author agent
-Reviewer: PENDING-INDEPENDENT-REVIEW
+Reviewer: independent reviewer agent
 - R-1: The unconfirmed-write refusal carries no `CONFIRMATION_REQUIRED` code on the wire. Closed by: decided D-1
+- R-2: User Story 1 claimed the not-configured refusal is audited. Only the write decisions after the configuration gate log to the audit logger (`frigate_mcp/backend.py:200`, `:211` and `:216`), and the refusals at `frigate_mcp/backend.py:186` and `:188` do not. Closed by: `CONN-FRIGATE-MCP-R007`
+- R-3: The redirect edge case said a redirect is refused before a credential travels; the client does not follow it and returns the 3xx response (`tests/test_bounds.py:66`). Closed by: `CONN-FRIGATE-MCP-R003`
+- R-4: The plan said credentials resolve per request; the client and the token resolve once at build (`frigate_mcp/mcp/__init__.py:42`). Closed by: `CONN-FRIGATE-MCP-R002`
+- R-5: The Grounding line said the gate never raises, but it catches five exception classes only; A-5 cited the provider where the SDK client is built. Closed by: `CONN-FRIGATE-MCP-R008`
