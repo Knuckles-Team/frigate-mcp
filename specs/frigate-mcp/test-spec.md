@@ -18,6 +18,7 @@ from mocked runs.
 | `CONN-FRIGATE-MCP-R006` | `tests/test_pagination.py` must dispatch pagination and recording/timeline operations and assert pass-through and bounds. |
 | `CONN-FRIGATE-MCP-R007` | `tests/test_governance.py` must observe typed refusals, the audited send after confirmation, and the confirmation parameter on write schemas. |
 | `CONN-FRIGATE-MCP-R008` | `tests/test_server.py` must construct the server, list tools and content without network, and dispatch config reads; `tests/test_stale_imports.py` must reject stale import surfaces. |
+| `CONN-FRIGATE-MCP-R008.1` | `tests/test_ontology.py` must parse the packaged TTL and prove every declared class rolls up to a catalog-declared IRI reaching the core namespace, with `FrigateCamera` on `core#ConfigurationItem` and `infrastructure#Device` and no parent on the undeclared `core#Device`. |
 
 ## Failure modes
 
