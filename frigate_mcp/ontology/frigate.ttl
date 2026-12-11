@@ -1,16 +1,19 @@
 @prefix : <https://knuckles-team.github.io/ontology/connector/frigate#> .
 @prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix infra: <https://knuckles-team.github.io/ontology/infrastructure#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 # Frigate's domain model, federated into the KG hub. Every class rolls up to
-# the medulla core namespace (SCION-CONNECTOR-CONTROL-R073): a camera is a
-# device, an event is a temporal happening, a detection is an observation of
-# it, and a recording is a recorded media item.
+# classes the catalog declares (SCION-CONNECTOR-CONTROL-R073): a camera is a
+# fleet configuration item and an infrastructure device, an event is a
+# temporal happening, a detection is an observation of it, and a recording is
+# a recorded media item. A parent no catalog version declares leaves the
+# class an orphan the pack import refuses (CONN-FRIGATE-MCP-R008.1).
 
 :FrigateCamera a owl:Class ;
-    rdfs:subClassOf core:Device ;
+    rdfs:subClassOf core:ConfigurationItem, infra:Device ;
     rdfs:label "Frigate camera" ;
     rdfs:comment "An IP camera Frigate ingests, detects on and records. Identified by the camera name the NVR serves." .
 
