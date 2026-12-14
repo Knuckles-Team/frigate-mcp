@@ -14,3 +14,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is de
 - [x] T008 [US1] CONN-FRIGATE-MCP-R008 Build the declared server with registered content, serve the config reads and keep the package import-clean without stale surfaces. Bound: `tests/test_server.py`, `tests/test_stale_imports.py`.
 - [x] T009 [US1] CONN-FRIGATE-MCP-R009 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
 - [ ] T010 [US1] CONN-FRIGATE-MCP-R008.1 Roll every declared ontology class up to catalog-declared parents reaching the core namespace: `FrigateCamera` on `core#ConfigurationItem` and `infrastructure#Device`, no parent on the undeclared `core#Device`. Bound: `tests/test_ontology.py`.
+- [ ] T011 [US1] CONN-FRIGATE-MCP-R010 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
