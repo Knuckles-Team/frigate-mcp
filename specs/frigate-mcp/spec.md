@@ -95,3 +95,37 @@ delivery.
 - The operator provisions the Frigate instance and its session token; the connector never creates credentials or grants access.
 - The SDK provides the server factory, credential references, TLS profile resolution, the governed client and the content registration.
 - The backend's published OpenAPI document is the catalog authority for the served version; a version change is a reviewed re-pin with a recorded provenance update.
+
+## Cross-connector use cases
+
+The connector's served record classes join with the classes other fleet connectors serve through the rollups and the shared link key below. Each competency question joins a class this connector serves with a declared core class or a fleet-wide key the fleet's queries read.
+
+### CQ-1 Which served camera records do the fleet's device and configuration-item queries cover?
+
+- Join keys: this connector serves FrigateCamera; the fleet's device and machine catalogs take the camera through the two parents it rolls up onto.
+- OWL: :FrigateCamera rdfs:subClassOf core:ConfigurationItem, infrastructure:Device.
+- SHACL: every served camera resolves to its declared catalog parents; no declared parent is a class no catalog version declares.
+- UQL: SELECT ?x WHERE { ?x a frigate:FrigateCamera }
+
+### CQ-2 Which served events are the fleet's temporal happenings on its cameras?
+
+- Join keys: this connector serves FrigateEvent; each event names the served FrigateCamera it was detected on; the event rolls up onto core:Event.
+- OWL: :FrigateEvent rdfs:subClassOf core:Event; :eventCamera rdfs:domain :FrigateEvent, rdfs:range :FrigateCamera.
+- SHACL: every served event resolves to its declared core:Event parent and names exactly one served camera.
+- UQL: SELECT ?e ?c WHERE { ?e a frigate:FrigateEvent ; frigate:eventCamera ?c }
+
+### CQ-3 Which served recordings and detections do the fleet's recorded-media and observation queries cover?
+
+- Join keys: this connector serves FrigateRecording and FrigateDetection; a recording names its camera and rolls up onto core:Recording, a detection rolls up onto core:Observation and names its event.
+- OWL: :FrigateRecording rdfs:subClassOf core:Recording; :FrigateDetection rdfs:subClassOf core:Observation; :detectionOf rdfs:domain :FrigateDetection, rdfs:range :FrigateEvent.
+- SHACL: every served recording resolves to core:Recording and every served detection to core:Observation.
+- UQL: SELECT ?r ?d WHERE { ?r a frigate:FrigateRecording . ?d a frigate:FrigateDetection }
+
+### CQ-4 Which camera records join the fleet's host and device identities?
+
+- Join keys: this connector serves FrigateCamera and FrigateEvent as peers of the `workload-inventory-link` contract; the key is the camera device's host name (`host:{fqdn}`) or hardware address (`device:{mac}`), the key kinds the fleet's derived same-host property reads; fleet inventory, container and orchestration connectors emit the same key for their hosts and devices.
+- OWL: the contract's peer edge hasLinkKey from the camera record to the shared key node `linkkey:workload-inventory-link:<key>`; the engine derives the core same-host property as a chain over hasLinkKey.
+- SHACL: every emitted edge targets a node whose id matches `linkkey:workload-inventory-link:` plus the contract-normalized host or device key; a value that is no key for the contract emits no edge.
+- UQL: SELECT ?a ?b WHERE { ?a frigate:hasLinkKey ?k . ?b frigate:hasLinkKey ?k . FILTER(?a != ?b) }
+
+Status of CQ-4 (2026-12-14): the connector emits no link edge yet. The upstream published API documents no camera listing read for any version ([research.md](research.md)), so no list-shaped camera source can be declared over the served surface (decision D-2); the contract's key normalizer and the fleet's other peer sources are in place, and the connector side lands when an upstream camera listing read exists or the SDK's declared sources gain a mapping-to-records reshape.
