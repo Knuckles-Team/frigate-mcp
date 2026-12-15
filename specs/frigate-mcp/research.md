@@ -25,8 +25,43 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - Source declaration: `frigate_mcp/connector_sources.py:16` holds the events source.
 - Ontology: `frigate_mcp/ontology/frigate.ttl:17` declares `FrigateEvent`.
 - SDK confirmation: `scion_sdk/mcp/confirmation.py:141` (`confirmation_refusal`) builds the unconfirmed payload.
-- Tests: `tests/test_catalog_parity.py:162`, `tests/test_auth.py:76`, `tests/test_bounds.py:35`, `tests/test_events.py:58`, `tests/test_media.py:145`, `tests/test_pagination.py:24`, `tests/test_governance.py:73` and `tests/test_server.py:50` bind rows R001 to R008.
-- Existing rows: `CONN-FRIGATE-MCP-R001` to `CONN-FRIGATE-MCP-R008` in [requirements.md](requirements.md).
+- Tests: `tests/test_catalog_parity.py:162`, `tests/test_auth.py:76`, `tests/test_bounds.py:35`, `tests/test_events.py:58`, `tests/test_media.py:145`, `tests/test_pagination.py:24`, `tests/test_governance.py:73` and `tests/test_server.py:50` bind rows R001 to R008; `tests/test_scion_0_17.py` binds R009 and `tests/test_served_declaration.py` binds R011.
+- Existing rows: `CONN-FRIGATE-MCP-R001` to `CONN-FRIGATE-MCP-R011` (with `R008.1`) in [requirements.md](requirements.md).
+
+## Upstream camera-listing research (wave 3, 2026-12-14)
+
+The fleet asked for a camera listing read (list-shaped) carrying the camera
+host or hardware address, so the camera records can join the ecosystem's
+device/host link. The upstream published API was searched for such a read:
+
+- The pinned catalog IS the upstream v0.18.4 OpenAPI, byte-for-byte:
+  <https://raw.githubusercontent.com/blakeblackshear/frigate/v0.18.4/docs/static/frigate-api.yaml>
+  (sha256 `7c2761a9b94766d25192aea7a668e7d182943773ec23b31fa64d39cf757f535f`,
+  the recorded provenance digest). It holds 179 operations and no
+  camera-listing GET: `/cameras/{camera_name}` is DELETE-only.
+- The current upstream dev branch holds 183 paths and still no
+  camera-listing GET: <https://raw.githubusercontent.com/blakeblackshear/frigate/dev/docs/static/frigate-api.yaml>
+- The upstream docs site lists 256 API pages
+  (<https://docs.frigate.video/sitemap.xml>); every camera-related page is a
+  per-camera operation (ptz, set, delete, streams, snapshots, recordings,
+  preview, vod) or a config read. No camera listing page exists.
+- Where the camera host lives upstream: inside `GET /config` at
+  `cameras.<name>.ffmpeg.inputs[].path` (RTSP URLs, credentials masked) and in
+  the admin-only `GET /config/raw_paths`; the handlers are in
+  <https://github.com/blakeblackshear/frigate/blob/v0.18.4/frigate/api/app.py>.
+  The config carries no camera hardware (MAC) address. All three reads are
+  object-shaped and already served as catalog tools.
+- The SDK's declared sources read list-shaped records only
+  (`scion_sdk/ingest/_sync_records.py` refuses a mapping as "not a record
+  list"); `records_path` navigates but never reshapes, and the 0.17.1
+  list-entry selector picks within a record, not into one.
+
+Finding: the upstream API documents no camera listing read at any version, so
+the connector cannot add one without breaking the served-surface-equals-pin
+rule (`CONN-FRIGATE-MCP-R001`), and a camera source cannot be declared over
+the existing object-shaped reads. The camera device/host link stays unemitted
+(decided D-2); the gap sits with the upstream API and the SDK's declared-source
+record shape, not with this repository.
 
 ## Assumptions
 
@@ -59,6 +94,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 ## Decisions
 
 - D-1: The contract code documents the refusal. The wire carries the cancelled payload that the SDK builds. Mapping the code onto that payload belongs to scion-sdk, so this spec adds no custom payload.
+- D-2: The camera listing read stays out of the served surface. The upstream published document has no camera listing operation (verified against v0.18.4, the current dev branch and the docs site on 2026-12-14; see the research above), and the served surface must equal the pinned catalog (`CONN-FRIGATE-MCP-R001`). The connector adds no operation the published document does not have; the camera device/host link stays unemitted until the upstream API adds such a read or the SDK's declared sources gain a mapping-to-records reshape.
 
 ## Alternatives
 
