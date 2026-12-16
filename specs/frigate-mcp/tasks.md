@@ -16,3 +16,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is de
 - [ ] T010 [US1] CONN-FRIGATE-MCP-R008.1 Roll every declared ontology class up to catalog-declared parents reaching the core namespace: `FrigateCamera` on `core#ConfigurationItem` and `infrastructure#Device`, no parent on the undeclared `core#Device`. Bound: `tests/test_ontology.py`.
 - [ ] T011 [US1] CONN-FRIGATE-MCP-R010 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T012 [US1] CONN-FRIGATE-MCP-R011 Read the served `connector://resources` declaration back end to end and bind the round-trip test. Bound: `tests/test_served_declaration.py`.
+- [ ] T013 [US1] CONN-FRIGATE-MCP-R012 Commit the narration source (docs/video/script.json + scene.json) and the scene content digest record.
+- [ ] T014 [US1] CONN-FRIGATE-MCP-R013 Bind the contract test, embed the video by release asset URL in README.md and keep the digest record in step with the sources.
