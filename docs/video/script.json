@@ -1,0 +1,42 @@
+{
+  "topic": "frigate-mcp — frigate nvr connector",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "The SDK serves everything over MCP: tools, prompts, skills, ontology resources and the data-source declaration (connector://resources)."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "frigate-mcp serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "The tool surface is generated one-to-one from Frigate's published OpenAPI catalog."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "A credential is never a tool argument."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Beside the tools, the package ships three operator prompts, the frigate-operations skill and an ontology rollup (cameras, events, detections, recordings)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "The deployment guide holds the transport and container examples."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "The NVR session token resolves from a credential reference (env:// or openbao://) and travels only as the frigate_token cookie."
+    }
+  ]
+}

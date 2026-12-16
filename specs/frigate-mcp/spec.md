@@ -129,3 +129,5 @@ The connector's served record classes join with the classes other fleet connecto
 - UQL: SELECT ?a ?b WHERE { ?a frigate:hasLinkKey ?k . ?b frigate:hasLinkKey ?k . FILTER(?a != ?b) }
 
 Status of CQ-4 (2026-12-14): the connector emits no link edge yet. The upstream published API documents no camera listing read for any version ([research.md](research.md)), so no list-shaped camera source can be declared over the served surface (decision D-2); the contract's key normalizer and the fleet's other peer sources are in place, and the connector side lands when an upstream camera listing read exists or the SDK's declared sources gain a mapping-to-records reshape.
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-FRIGATE-MCP-R013; it resolves against pipelines' main when its hosting PR merges).

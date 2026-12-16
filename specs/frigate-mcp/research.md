@@ -113,3 +113,4 @@ Reviewer: independent reviewer agent
 - R-3: The redirect edge case said a redirect is refused before a credential travels; the client does not follow it and returns the 3xx response (`tests/test_bounds.py:66`). Closed by: `CONN-FRIGATE-MCP-R003`
 - R-4: The plan said credentials resolve per request; the client and the token resolve once at build (`frigate_mcp/mcp/__init__.py:42`). Closed by: `CONN-FRIGATE-MCP-R002`
 - R-5: The Grounding line said the gate never raises, but it catches five exception classes only; A-5 cited the provider where the SDK client is built. Closed by: `CONN-FRIGATE-MCP-R008`
+- The hosting rule and the digest reference implementation are owned in pipelines (PIPE-PAGES-R071): CONN-FRIGATE-MCP-R012 and CONN-FRIGATE-MCP-R013 consume them by reference; this connector commits the scene sources, the digest record and the README embed.
