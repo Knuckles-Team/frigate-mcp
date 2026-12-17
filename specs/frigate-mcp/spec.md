@@ -89,6 +89,9 @@ delivery.
 - **SC-003**: Every non-GET operation refuses without the operator switch and the caller's explicit confirmation, and every write decision past the configuration gate (refused, unconfirmed, sent) lands in the audit log. Rows: `CONN-FRIGATE-MCP-R007`.
 - **SC-004**: Every call carries a finite timeout, one attempt, no followed redirects and a bounded response. Rows: `CONN-FRIGATE-MCP-R003`.
 - **SC-005**: Reads paginate per the backend contract, and binary media arrives as bounded envelopes. Rows: `CONN-FRIGATE-MCP-R005`, `CONN-FRIGATE-MCP-R006`.
+- **SC-006**: The prompt `frigate-mcp-nvr-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-FRIGATE-MCP-R012`.
+- **SC-007**: The prompt `frigate-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-FRIGATE-MCP-R013`.
+- **SC-008**: The prompt `frigate-mcp-security-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-FRIGATE-MCP-R014`.
 
 ## Assumptions
 
