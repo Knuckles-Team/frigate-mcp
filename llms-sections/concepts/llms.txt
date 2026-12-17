@@ -5,6 +5,6 @@
 
 ## Concepts
 
-- [Concepts](https://knuckles-team.github.io/frigate-mcp/concepts/) — > Prefix: CONCEPT:FRIGATE- > Version: 0.1.0
+- [Concepts](https://knuckles-team.github.io/frigate-mcp/concepts/) — > Prefix: CONCEPT:FRIGATE- > Version: 0.1.1
 
 Standards maturity and scope: [root documentation index](../../llms.txt).

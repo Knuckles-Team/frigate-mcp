@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-17
+
+### Fixed
+- `FrigateCamera` rolls up to `core:ConfigurationItem` and `infra:Device`, classes the 3.3.5 engine catalog declares, so the pack onboards.
+- Move to scion-sdk 0.17.1.
+
 ### Added
 - Connector implementation against the scion-sdk 0.15.x connector contracts:
   the Frigate v0.18.4 OpenAPI catalog is pinned byte-for-byte

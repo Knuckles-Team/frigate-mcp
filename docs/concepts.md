@@ -1,7 +1,7 @@
 # Concept Registry — frigate-mcp
 
 > **Prefix**: `CONCEPT:FRIGATE-*`
-> **Version**: 0.1.0
+> **Version**: 0.1.1
 
 ---
 
