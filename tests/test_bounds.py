@@ -39,7 +39,7 @@ async def test_declared_oversize_response_is_refused(governed):
             200, content=oversized, headers={"content-type": "application/json"}
         )
     )
-    with pytest.raises(ResponseTooLarge):
+    with pytest.raises(ResponseTooLarge, match="^FRIGATE_RESPONSE_TOO_LARGE: "):
         await client.get("/events")
 
 

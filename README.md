@@ -16,7 +16,7 @@ The tool surface is generated one-to-one from Frigate's published OpenAPI catalo
 - **Server-side authentication.** The NVR session token resolves from a credential reference (`env://` or `openbao://`) and travels only as the `frigate_token` cookie. A credential is never a tool argument.
 - **Guarded writes.** Every non-GET tool belongs to a write class. It is refused unless the operator write switch is on and the caller confirms explicitly (`confirm=true` or elicitation). Every write decision is audited.
 - **Declared effects.** Writes, and the GET tools that expose credentials, end a session or cut time-window media, are served destructive; the configuration reads serve a fixed credential-free summary.
-- **Bounded transport.** Each call has a finite timeout, one attempt, refused redirects, origin containment and a 16 MiB response bound.
+- **Bounded transport.** Each call has a finite timeout, one attempt, refused redirects, origin containment and a 16 MiB response bound (128 MiB for the raw event summary, which is condensed before it is served).
 - **Typed media.** Snapshot, clip and playback reads answer with a JSON envelope (media type, size, sha256, base64 content).
 - **Always starts.** Without configuration the server still lists its whole surface, and every backend call answers with a typed `FRIGATE_NOT_CONFIGURED` refusal.
 

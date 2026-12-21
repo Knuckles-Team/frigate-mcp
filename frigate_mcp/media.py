@@ -14,6 +14,9 @@ text, errors, redirects -- passes through untouched, so the served catalog
 stays byte-faithful to the pinned document (the repair changes no operation
 and no schema).
 
+The same boundary condenses the event summary
+(:func:`frigate_mcp.response_shapes.condense_event_summary`).
+
 The bound on the raw body is enforced upstream of this module by
 :func:`frigate_mcp.bounds.bound_response`; the envelope therefore never
 exceeds ``MAX_BYTES`` of media plus its base64 encoding.
@@ -26,6 +29,8 @@ import hashlib
 from typing import Any
 
 import httpx
+
+from .response_shapes import EVENT_SUMMARY_PATH, condense_event_summary
 
 __all__ = [
     "BINARY_MEDIA_TYPES",
@@ -88,6 +93,12 @@ def wrap_media_responses(client: httpx.AsyncClient) -> httpx.AsyncClient:
         if not 200 <= response.status_code < 300:
             return response
         content_type = response.headers.get("content-type", "")
+        if request.url.path.endswith(EVENT_SUMMARY_PATH):
+            return httpx.Response(
+                response.status_code,
+                json=condense_event_summary(response.json()),
+                request=response.request,
+            )
         if not is_binary_media(content_type):
             return response
         envelope = media_envelope(response.content, content_type)

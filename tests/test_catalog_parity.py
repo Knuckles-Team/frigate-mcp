@@ -123,7 +123,7 @@ def test_multipart_file_parts_are_typed_base64():
     ]
 
 
-def test_other_component_schemas_are_untouched():
+def test_response_schemas_keep_every_declared_field():
     raw = _raw_document()
     served = served_document()
     raw_schemas = raw["components"]["schemas"]
@@ -132,7 +132,18 @@ def test_other_component_schemas_are_untouched():
     for name, schema in raw_schemas.items():
         if name.startswith("Body_"):
             continue
-        assert served_schemas[name] == schema, name
+        # Only response schemas may differ, and only by promising less (R014):
+        # every declared field except the ``root`` map keeps its declaration.
+        served_schema = served_schemas[name]
+        if served_schema == schema:
+            continue
+        assert "required" not in served_schema, name
+        fields = set(schema["properties"]) - {"root"}
+        assert set(served_schema["properties"]) == fields, name
+        for field in fields:
+            declared = schema["properties"][field]
+            served_field = served_schema["properties"][field]
+            assert declared in (served_field, *served_field.get("anyOf", ())), field
 
 
 def test_tool_names_are_unique_path_derivatives_within_the_limit():
