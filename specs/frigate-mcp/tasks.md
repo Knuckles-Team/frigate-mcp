@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is de
 - [ ] T011 [US1] CONN-FRIGATE-MCP-R010 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T012 [US1] CONN-FRIGATE-MCP-R011 Read the served `connector://resources` declaration back end to end and bind the round-trip test. Bound: `tests/test_served_declaration.py`.
 - [x] T013 [US1] CONN-FRIGATE-MCP-R012 Declare the effect of every catalog tool and serve the configuration reads as closed models. Bound: `tests/test_effects.py`.
+- [x] T014 [US1] CONN-FRIGATE-MCP-R014 Loosen the response schemas to what the backend sends, condense the event summary and name the oversize refusal. Bound: `tests/test_response_shapes.py`.

@@ -13,12 +13,13 @@ Every change is a deterministic repair, never a new operation:
 * a multipart upload whose file part is declared ``format: binary`` -- which
   JSON Schema cannot express -- gets a base64 text part the tool layer
   decodes back to bytes before the request is built;
-* each operation is classified ``read`` or one write class for governance.
+* each operation is classified ``read`` or one write class for governance;
+* the schemas successful responses use are loosened to what the backend really
+  sends (:mod:`frigate_mcp.response_shapes`).
 
-Response declarations pass through untouched. The published document's
-binary-media gap (media endpoints declared ``application/json``) is repaired
-at the client boundary (:mod:`frigate_mcp.media`), not here, so the served
-catalog stays faithful to the pin. The document's response schemas carry no
+The published document's binary-media gap (media endpoints declared
+``application/json``) is repaired at the client boundary
+(:mod:`frigate_mcp.media`), not here. The document's response schemas carry no
 ``enum`` (verified over the pin), so no response-side widening is needed;
 request-side enums are kept.
 """
@@ -32,6 +33,12 @@ from importlib import resources
 from typing import Any
 
 import yaml
+
+from .response_shapes import (
+    EVENT_SUMMARY_NOTE,
+    EVENT_SUMMARY_PATH,
+    loosen_responses,
+)
 
 __all__ = [
     "CLASS_KEY",
@@ -172,6 +179,11 @@ def normalize(document: dict) -> dict:
                 _repair_parameters(operation)
                 operation[CLASS_KEY] = write_class(method, path)
     _repair_multipart(document)
+    loosen_responses(document)
+    summary = document["paths"].get(EVENT_SUMMARY_PATH, {}).get("get")
+    if summary is not None:
+        text = summary.get("description", "")
+        summary["description"] = f"{EVENT_SUMMARY_NOTE} {text}".strip()
     return document
 
 

@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   summaries without credentials instead of the whole reply. Read the raw
   configuration before editing it.
 
+### Fixed
+- Event, review and review-summary reads serve the replies the backend really
+  sends; the published document promised fields the backend leaves out. The
+  event summary returns counted rows without the per-event data blob, so it no
+  longer exceeds the transport limit.
+
 ### Added
 - Connector implementation against the scion-sdk 0.15.x connector contracts:
   the Frigate v0.18.4 OpenAPI catalog is pinned byte-for-byte

@@ -4,13 +4,28 @@ from __future__ import annotations
 
 import httpx
 
-__all__ = ["MAX_BYTES", "ResponseTooLarge", "bound_response"]
+from .response_shapes import EVENT_SUMMARY_PATH
+
+__all__ = ["MAX_BYTES", "SUMMARY_MAX_BYTES", "ResponseTooLarge", "bound_response"]
 
 MAX_BYTES = 16 * 1024 * 1024
+#: The event summary is condensed before it is served, so only its raw read
+#: needs more room (CONN-FRIGATE-MCP-R014).
+SUMMARY_MAX_BYTES = 128 * 1024 * 1024
 
 
 class ResponseTooLarge(RuntimeError):
-    """The backend answered with more than ``MAX_BYTES``."""
+    """The backend answered with more than the bound of the request."""
+
+    def __init__(self, detail: str) -> None:
+        super().__init__(f"FRIGATE_RESPONSE_TOO_LARGE: {detail}")
+
+
+def response_limit(request: httpx.Request) -> int:
+    """The bound on one request's raw reply."""
+    if request.url.path.endswith(EVENT_SUMMARY_PATH):
+        return SUMMARY_MAX_BYTES
+    return MAX_BYTES
 
 
 class _BoundedStream(httpx.AsyncByteStream):
@@ -31,9 +46,10 @@ class _BoundedStream(httpx.AsyncByteStream):
 
 
 async def bound_response(response: httpx.Response) -> None:
-    """Refuse a declared or streamed body larger than ``MAX_BYTES``."""
+    """Refuse a declared or streamed body larger than the request's bound."""
+    limit = response_limit(response.request)
     declared = response.headers.get("content-length", "")
-    if declared.isdigit() and int(declared) > MAX_BYTES:
+    if declared.isdigit() and int(declared) > limit:
         await response.aclose()
         raise ResponseTooLarge(f"response declares {declared} bytes")
-    response.stream = _BoundedStream(response.stream, MAX_BYTES)
+    response.stream = _BoundedStream(response.stream, limit)
