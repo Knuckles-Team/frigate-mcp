@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Every tool declares its effect (`CONN-FRIGATE-MCP-R012`). All writes, the raw
+  configuration reads, logout, first-time login, the media sync job read and
+  the time-window clip, preview and VOD reads are served destructive and take
+  `confirm`; a gateway asks a person to approve them.
+- `frigate_get_config` and `frigate_get_config_schema_json` serve closed
+  summaries without credentials instead of the whole reply. Read the raw
+  configuration before editing it.
+
 ### Added
 - Connector implementation against the scion-sdk 0.15.x connector contracts:
   the Frigate v0.18.4 OpenAPI catalog is pinned byte-for-byte

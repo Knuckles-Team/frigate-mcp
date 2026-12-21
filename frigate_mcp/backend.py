@@ -13,6 +13,10 @@ Governance (CONN-FRIGATE-MCP-R007): every call is refused with a typed
 result while the backend is not configured or its settings are unusable;
 every write needs the operator's write switch and a confirmation (elicited,
 or ``confirm=true``), and every write decision is written to the audit log.
+
+Effects (CONN-FRIGATE-MCP-R012): :mod:`frigate_mcp.effects` declares each tool
+at registration. A GET it declares destructive needs the same confirmation,
+decided by the SDK guard; it changes nothing, so it needs no write switch.
 """
 
 from __future__ import annotations
@@ -32,8 +36,9 @@ from fastmcp.server.middleware import Middleware, MiddlewareContext
 from fastmcp.server.providers.openapi import OpenAPIProvider
 from fastmcp.server.providers.openapi.routing import HTTPRoute
 from fastmcp.tools import Tool, ToolResult
-from mcp.types import InputRequiredResult, ToolAnnotations
+from mcp.types import InputRequiredResult
 from scion_sdk.mcp.confirmation import confirmation_refusal, ctx_confirm_destructive
+from scion_sdk.mcp.destructive import guard_destructive
 
 from .backend_catalog import (
     CLASS_KEY,
@@ -46,6 +51,7 @@ from .backend_catalog import (
     served_names,
     tool_names,
 )
+from .effects import DESTRUCTIVE_READS, declare_effect
 from .error_authority import FRIGATE_CONFIG_INVALID, FRIGATE_NOT_CONFIGURED
 
 __all__ = [
@@ -75,7 +81,7 @@ CONFIRM_SCHEMA = {
     "type": "boolean",
     "default": False,
     "description": (
-        "Explicitly confirm this write. Needed only when the client cannot "
+        "Explicitly confirm this call. Needed only when the client cannot "
         "answer a confirmation prompt."
     ),
 }
@@ -99,22 +105,10 @@ def _write_class(route: HTTPRoute) -> str:
 
 
 def _component(route: HTTPRoute, component: Any) -> None:
-    """Tag, annotate and widen each tool for governance."""
+    """Tag each tool with its class and admit the refusal in its replies."""
     if not isinstance(component, Tool):
         return
-    klass = _write_class(route)
-    read_only = klass == "read"
-    component.tags = set(component.tags) | {"backend", klass}
-    component.annotations = ToolAnnotations(
-        readOnlyHint=read_only,
-        destructiveHint=route.method.upper() == "DELETE",
-        idempotentHint=route.method.upper() in ("GET", "PUT", "DELETE"),
-        openWorldHint=True,
-    )
-    if not read_only:
-        parameters = copy.deepcopy(component.parameters)
-        parameters.setdefault("properties", {})[CONFIRM_PARAMETER] = CONFIRM_SCHEMA
-        component.parameters = parameters
+    component.tags = set(component.tags) | {"backend", _write_class(route)}
     if component.output_schema is not None:
         # A governance refusal is a valid typed result of every tool, so the
         # output schema admits it beside the operation's own response schema.
@@ -188,10 +182,26 @@ class BackendGovernance(Middleware):
         if not self.configured:
             return _refusal(name, FRIGATE_NOT_CONFIGURED, klass)
         if klass == "read":
-            return await call_next(context)
+            if name not in DESTRUCTIVE_READS:
+                return await call_next(context)
+            return await self._destructive_read(
+                context, call_next, name, arguments, confirm
+            )
         return await self._write(
             context, call_next, operation, klass, arguments, confirm
         )
+
+    async def _destructive_read(self, context, call_next, name, arguments, confirm):
+        ctx = context.fastmcp_context
+        refused = await guard_destructive(ctx, name, arguments, confirm=confirm)
+        if isinstance(refused, InputRequiredResult):
+            return refused
+        if refused is not None:
+            _audit.info("unconfirmed", extra={"tool": name, "write_class": "read"})
+            return ToolResult(structured_content={**refused, "write_class": "read"})
+        context.message.arguments = arguments
+        _audit.info("sent", extra={"tool": name, "write_class": "read"})
+        return await call_next(context)
 
     async def _write(self, context, call_next, operation, klass, arguments, confirm):
         name = f"{NAMESPACE}_{tool_names()[operation]}"
@@ -251,6 +261,9 @@ def register_backend(
 ) -> None:
     """Register every catalog tool and the governance on ``mcp`` itself.
 
+    Each tool is registered as :func:`frigate_mcp.effects.declare_effect`
+    serves it.
+
     The provider pre-creates its tools at construction and truncates long
     names to its own convention; each tool is renamed to the served name the
     catalog derives and registered directly on the server (never through a
@@ -265,5 +278,12 @@ def register_backend(
         # The served name comes from the catalog, keyed by the route's
         # operation id; the provider's own truncation never reaches the wire.
         tool.name = served[tool._route.operation_id]
-        mcp.add_tool(tool)
+        mcp.add_tool(
+            declare_effect(
+                tool,
+                method=tool._route.method,
+                refusal=REFUSAL_SCHEMA,
+                confirm=(CONFIRM_PARAMETER, CONFIRM_SCHEMA),
+            )
+        )
     mcp.add_middleware(BackendGovernance(gate))

@@ -12,12 +12,17 @@ from __future__ import annotations
 import httpx
 import pytest
 from fastmcp import Client
+from mcp.shared.exceptions import MCPError
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 from frigate_mcp import auth
 
 from .conftest import FIXTURE_TOKEN, ORIGIN, TOKEN_ENV, Recorder, json_reply
 
 pytestmark = pytest.mark.spec("CONN-FRIGATE-MCP-R008")
+
+#: The request metadata the gateway sends for a call a person approved.
+APPROVED = {APPROVAL_META_KEY: "approval-under-test"}
 
 CONFIG = {
     "cameras": {"front_door": {"enabled": True, "detect": {"enabled": True}}},
@@ -77,16 +82,44 @@ async def test_config_reads_dispatch_over_the_production_path(monkeypatch):
     _args, mcp = build_server("frigate_mcp", command_args=[])
     async with Client(mcp) as mc:
         result = await mc.call_tool("frigate_get_config", {})
-        await mc.call_tool("frigate_get_config_raw", {})
+        await mc.call_tool("frigate_get_config_raw", {"confirm": True}, meta=APPROVED)
         await mc.call_tool("frigate_get_config_schema_json", {})
-        await mc.call_tool("frigate_get_config_raw_paths", {})
+        await mc.call_tool(
+            "frigate_get_config_raw_paths", {"confirm": True}, meta=APPROVED
+        )
     assert [request.url.path for request in recorder.requests] == [
         "/api/config",
         "/api/config/raw",
         "/api/config/schema.json",
         "/api/config/raw_paths",
     ]
-    assert result.structured_content == CONFIG
+    assert result.structured_content["version"] == CONFIG["version"]
+    (camera,) = result.structured_content["cameras"]
+    assert camera["name"] == "front_door"
+    assert camera["enabled"] is True
+    assert camera["detect_enabled"] is True
+    assert "database_path" not in result.structured_content
+    auth.close_client()
+
+
+@pytest.mark.spec("CONN-FRIGATE-MCP-R012")
+async def test_the_served_server_asks_approval_for_a_destructive_read(monkeypatch):
+    """On the served server a destructive read needs the gateway's approval too."""
+    from scion_sdk.connector import build_server
+
+    recorder = Recorder(json_reply(CONFIG))
+    real_build = auth.build_client
+
+    def governed_with_mock(settings, *, transport=None):
+        return real_build(settings, transport=httpx.MockTransport(recorder.handler))
+
+    monkeypatch.setattr("frigate_mcp.mcp.build_client", governed_with_mock)
+    configure(monkeypatch)
+    _args, mcp = build_server("frigate_mcp", command_args=[])
+    async with Client(mcp) as mc:
+        with pytest.raises(MCPError, match="approval_required"):
+            await mc.call_tool("frigate_get_config_raw", {"confirm": True})
+    assert recorder.request_count == 0
     auth.close_client()
 
 

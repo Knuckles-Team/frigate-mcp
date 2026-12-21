@@ -17,6 +17,7 @@ from fastmcp import Client
 
 from frigate_mcp.backend import CONFIRM_PARAMETER, WRITES_DISABLED
 from frigate_mcp.backend_catalog import operation_classes, tool_names
+from frigate_mcp.effects import DESTRUCTIVE_READS
 from frigate_mcp.error_authority import FRIGATE_CONFIG_INVALID
 
 pytestmark = pytest.mark.spec("CONN-FRIGATE-MCP-R007")
@@ -144,8 +145,9 @@ async def test_every_write_tool_schema_carries_confirm(backend):
     for operation_id, klass in classes.items():
         tool = tools[served_name(operation_id)]
         properties = tool.input_schema.get("properties", {})
-        assert (CONFIRM_PARAMETER in properties) is (klass != "read"), operation_id
-        if klass != "read":
+        confirmed = klass != "read" or tool.name in DESTRUCTIVE_READS
+        assert (CONFIRM_PARAMETER in properties) is confirmed, operation_id
+        if confirmed:
             assert properties[CONFIRM_PARAMETER]["type"] == "boolean"
             assert properties[CONFIRM_PARAMETER]["default"] is False
 

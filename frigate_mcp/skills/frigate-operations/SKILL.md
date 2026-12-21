@@ -76,7 +76,14 @@ Every non-read tool is governance-gated:
 - Writes are refused (`WRITES_DISABLED`) unless the operator enabled them
   (`FRIGATE_MCP_ALLOW_WRITES`), and each write needs `confirm=true` (or an
   elicitation) before it reaches the NVR.
-- Config changes go through `frigate_get_config` → edit →
+- `frigate_get_config` and `frigate_get_config_schema_json` serve a summary:
+  cameras, zones, tracked objects and retention, or the section outline.
+- The raw configuration (`frigate_get_config_raw`,
+  `frigate_get_config_raw_paths`) holds credentials, so it is destructive, as
+  are logout, first-time login, the media sync job read and the time-window
+  clip, preview and VOD reads. They need `confirm=true` but no write switch;
+  a gateway also asks a person to approve them.
+- Config changes go through `frigate_get_config_raw` → edit →
   `frigate_post_config_save` (the body is the YAML/JSON config text, plus the
   `save_option` query) or `frigate_put_config_set`.
 - Accounts: `frigate_post_users`, `frigate_put_users_username_password`,

@@ -1096,6 +1096,7 @@ CONTRACTS = (
                 tool="frigate_get_camera_name_start_start_ts_end_end_ts_clip_mp4",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "start_ts",
                 ),
@@ -1108,6 +1109,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -1115,6 +1120,7 @@ CONTRACTS = (
                 tool="frigate_get_camera_name_start_start_ts_end_end_ts_preview_gif",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "max_cache_age",
                     "start_ts",
@@ -1128,6 +1134,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -1135,6 +1145,7 @@ CONTRACTS = (
                 tool="frigate_get_camera_name_start_start_ts_end_end_ts_preview_mp4",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "max_cache_age",
                     "start_ts",
@@ -1148,6 +1159,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -1249,6 +1264,7 @@ CONTRACTS = (
                 tool="frigate_get_preview_camera_name_start_start_ts_end_end_ts",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "start_ts",
                 ),
@@ -1261,6 +1277,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -1268,6 +1288,7 @@ CONTRACTS = (
                 tool="frigate_get_preview_camera_name_start_start_ts_end_end_ts_frames",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "start_ts",
                 ),
@@ -1280,6 +1301,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -1356,6 +1381,7 @@ CONTRACTS = (
                 tool="frigate_get_vod_camera_name_start_start_ts_end_end_ts",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "force_discontinuity",
                     "start_ts",
@@ -1370,12 +1396,17 @@ CONTRACTS = (
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
                     ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
+                    ),
                 ),
             ),
             ToolStep(
                 tool="frigate_get_vod_clip_camera_name_start_start_ts_end_end_ts",
                 params=(
                     "camera_name",
+                    "confirm",
                     "end_ts",
                     "start_ts",
                 ),
@@ -1388,6 +1419,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -2480,7 +2515,11 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="frigate_get_config",
-                result=("result",),
+                result=(
+                    "cameras",
+                    "retention",
+                    "version",
+                ),
                 refusals=(
                     Refusal(
                         code="FRIGATE_NOT_CONFIGURED",
@@ -2494,6 +2533,7 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="frigate_get_config_raw",
+                params=("confirm",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2503,11 +2543,16 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
             ToolStep(
                 tool="frigate_get_config_raw_paths",
+                params=("confirm",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2518,11 +2563,20 @@ CONTRACTS = (
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
                     ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
+                    ),
                 ),
             ),
             ToolStep(
                 tool="frigate_get_config_schema_json",
-                result=("result",),
+                result=(
+                    "required",
+                    "sections",
+                    "title",
+                    "type",
+                ),
                 refusals=(
                     Refusal(
                         code="FRIGATE_NOT_CONFIGURED",
@@ -2909,6 +2963,7 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="frigate_get_auth_first_time_login",
+                params=("confirm",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2918,11 +2973,16 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
             ToolStep(
                 tool="frigate_get_logout",
+                params=("confirm",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2932,6 +2992,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),
@@ -3932,6 +3996,7 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="frigate_get_media_sync_current",
+                params=("confirm",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -3941,6 +4006,10 @@ CONTRACTS = (
                     Refusal(
                         code="FRIGATE_CONFIG_INVALID",
                         when="the configured credential reference cannot be resolved",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the call was not confirmed with confirm=true or an elicitation",
                     ),
                 ),
             ),

@@ -189,7 +189,8 @@ async def test_media_operations_carry_bounded_envelopes(
 async def test_playback_reads_are_media_safe(backend, tool, arguments, path):
     server, recorder = backend(binary_reply(CLIP, "video/mp4"))
     async with Client(server) as mc:
-        result = await mc.call_tool(tool, arguments)
+        # The time-window media reads are declared destructive (R012).
+        result = await mc.call_tool(tool, {**arguments, "confirm": True})
     assert recorder.requests[0].url.path == path
     payload = await envelope_of(result)
     assert base64.b64decode(payload["content_base64"]) == CLIP
