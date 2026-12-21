@@ -13,6 +13,17 @@ with a typed refusal unless the operator write switch is enabled *and* the
 call carries explicit confirmation (`confirm=true`, or elicitation where the
 client supports it).
 
+Some GET tools are destructive too and need the same confirmation, though not
+the write switch: the raw configuration reads (they hold credentials), logout,
+first-time login, the media sync job read and the time-window clip, preview and
+VOD reads. `frigate_get_config` and `frigate_get_config_schema_json` stay
+read-only and serve a fixed summary: cameras with their enabled features,
+zones, tracked objects and retention, or the section outline of the schema.
+
+The served server also asks for a person's approval, carried by the gateway on
+the request, before any destructive tool; without it the call fails with
+`approval_required`.
+
 Tools resolve their backend from operator configuration:
 
 - `FRIGATE_MCP_BASE_URL` — the NVR origin, including the `/api` path prefix.

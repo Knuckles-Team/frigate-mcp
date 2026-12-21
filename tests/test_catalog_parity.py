@@ -31,6 +31,7 @@ from frigate_mcp.backend_spec import (
     served_document,
     write_class,
 )
+from frigate_mcp.effects import DESTRUCTIVE_READS, PROJECTIONS
 
 pytestmark = pytest.mark.spec("CONN-FRIGATE-MCP-R001")
 
@@ -175,21 +176,25 @@ async def test_served_tools_match_the_catalog(backend):
         # Governance tags and annotations (the served tool is the MCP
         # protocol shape: tags ride in meta, annotations are snake_case).
         assert {"backend", klass} <= set(tool.meta["fastmcp"]["tags"])
-        assert tool.annotations.read_only_hint is (klass == "read")
-        assert tool.annotations.destructive_hint is (method == "delete")
+        destructive = klass != "read" or tool.name in DESTRUCTIVE_READS
+        assert tool.annotations.read_only_hint is not destructive
+        assert tool.annotations.destructive_hint is destructive
         assert tool.annotations.idempotent_hint is (method in ("get", "put", "delete"))
         assert tool.annotations.open_world_hint is True
-        # The confirm parameter exists on writes only.
+        # The confirm parameter exists on destructive tools only.
         properties = tool.input_schema.get("properties", {})
-        assert ("confirm" in properties) is (klass != "read")
-        if klass != "read":
+        assert ("confirm" in properties) is destructive
+        if destructive:
             assert properties["confirm"]["type"] == "boolean"
             assert properties["confirm"]["default"] is False
         # The output schema: typed responses are widened to admit the typed
         # refusal; responses the pin leaves schema-less keep the provider's
         # permissive None (a refusal then passes unvalidated).
         response_schema = _response_schema(operation)
-        if response_schema:
+        if tool.name in PROJECTIONS:
+            # The configuration reads serve their closed model (R012).
+            assert tool.output_schema["additionalProperties"] is False, op_id
+        elif response_schema:
             assert tool.output_schema is not None, op_id
             assert tool.output_schema["type"] == "object"
             assert REFUSAL_SCHEMA in tool.output_schema["anyOf"], op_id
@@ -352,7 +357,8 @@ async def test_every_operation_dispatches_exactly_one_request(backend):
         for op_id, method, path, operation in _operations_table():
             recorder.clear()
             arguments = _arguments_for(operation)
-            if operation[CLASS_KEY] != "read":
+            name = f"{NAMESPACE}_{names[op_id]}"
+            if operation[CLASS_KEY] != "read" or name in DESTRUCTIVE_READS:
                 arguments["confirm"] = True
             result = await mc.call_tool(f"{NAMESPACE}_{names[op_id]}", arguments)
             assert result.structured_content is not None, op_id
@@ -385,7 +391,7 @@ async def test_input_schemas_carry_the_operations_parameters(backend):
             expected |= set(properties) if properties else {"body"}
         elif "text/plain" in content:
             expected |= {"body"}
-        if operation[CLASS_KEY] != "read":
+        if operation[CLASS_KEY] != "read" or tool.name in DESTRUCTIVE_READS:
             expected.add("confirm")
         properties = set(tool.input_schema.get("properties", {}))
         assert properties == expected, op_id

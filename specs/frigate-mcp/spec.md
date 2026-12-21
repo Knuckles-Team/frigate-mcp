@@ -38,6 +38,19 @@ repaired in memory only where it is incomplete, and every repair is
 deterministic and never adds or removes an operation. Changing the pinned
 source is a reviewed act with a recorded provenance update, not a silent edit.
 
+## Overlap check
+
+No fleet connector reaches a network video recorder, so none can take this
+surface:
+
+- `home-assistant-agent` fetches a camera still through its automation hub. It
+  has no recorder events, clips, recordings, detections or recorder
+  configuration, and it holds the hub's credential, not the recorder's.
+- `hdhomerun-mcp` and `owncast-agent` serve a television tuner and a broadcast
+  server; neither records cameras.
+- `jellyfin-mcp` and `immich-api` serve media and photo libraries, not live
+  cameras or detections.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The catalog served as one governed surface (Priority: P1)
